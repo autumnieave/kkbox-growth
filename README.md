@@ -82,8 +82,8 @@ python pipeline.py --demo
 python report.py demo
 ```
 
-若只查看已经生成的页面，打开 `out/demo/report.html` 查看模型评估，打开
-`out/demo/decision.html` 查看运营决策页。前者面向算法复盘，后者面向运营决策展示。
+若只查看已经生成的页面，打开 `demo/report.html` 查看模型评估，打开
+`demo/decision.html` 查看运营决策页。前者面向算法复盘，后者面向运营决策展示。
 
 仓库内已附带可直接查看的静态 Demo：
 

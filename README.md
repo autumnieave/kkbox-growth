@@ -114,4 +114,4 @@ python evaluation.py strategies out/phase57_cloud/user_scores_min.csv
 - 预测模型负责风险评分，LLM 不负责生成数字、计算归因或直接执行运营动作。
 - 真实续费提升和商业收益需要后续随机 A/B 实验验证。
 
-详细结果见 [`docs/RESULTS.md`](docs/RESULTS.md)，面试准备见 [`docs/INTERVIEW_FINAL_CN.md`](docs/INTERVIEW_FINAL_CN.md)。
+详细结果见 [`docs/RESULTS.md`](docs/RESULTS.md)，交付说明见 [`docs/DELIVERY.md`](docs/DELIVERY.md)。

@@ -12,16 +12,12 @@
 
 ## 可复现入口
 
-- 演示：`out/demo/report.html`
-- 简历：`RESUME_FINAL_CN.md`
+- 演示：`demo/report.html`、`demo/decision.html`
 - 结果：`RESULTS.md`
-- 主线冻结：`MAINLINE_FREEZE.md`
 - 统一离线评估：`evaluation.py calibration` / `evaluation.py strategies`
-- LLM 证据链路：`phase51.py`、`phase54.py`
+- LLM 证据链路：`evidence.py`、`decision.py`
 
 ## 发布包结构
 
-- `dist/kkbox-source.zip`：根目录保留可运行脚本，`docs/` 放结果与面试材料，`tests/` 放校验脚本；不包含原始数据、用户明细或 Kaggle 凭据。
-- `dist/kkbox-demo.zip`：只包含 `demo/report.html`、必要的聚合结果表和简短说明，可直接打开页面演示，不包含阶段计划和中间实验文件。
-
-根目录中的阶段计划、Kaggle Kernel 和历史实验输出作为研究留档，不进入公开 Demo 包。
+- 发布目录保留可运行脚本、结果文档、Demo 和校验脚本；不包含原始数据、用户明细或 Kaggle 凭据。
+- `demo/` 只包含静态页面、必要的聚合结果表和说明，可直接打开页面演示。

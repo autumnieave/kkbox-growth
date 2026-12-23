@@ -85,6 +85,12 @@ python report.py demo
 若只查看已经生成的页面，打开 `out/demo/report.html` 查看模型评估，打开
 `out/demo/decision.html` 查看运营决策页。前者面向算法复盘，后者面向运营决策展示。
 
+仓库内已附带可直接查看的静态 Demo：
+
+- [运营决策页：预算策略、触达名单、异常诊断与证据约束建议](demo/decision.html)
+- [模型评估页：预测效果、回放结果与审计信息](demo/report.html)
+- [Demo 数据说明](demo/README.md)
+
 ## Kaggle 云端复现
 
 原始比赛数据只在 Kaggle 私有任务中读取。使用者需要自行登录 Kaggle、接受比赛规则，并使用自己的账号运行 Kernel。仓库不包含原始数据、用户标识、Kaggle Token、私有运行日志或个人账号配置。

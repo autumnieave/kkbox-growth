@@ -8,17 +8,18 @@ h1{margin-bottom:4px} h2{margin-top:28px} .muted{color:#6b7d86}
 .num{font-size:25px;font-weight:700;color:#08685a} table{width:100%;border-collapse:collapse;background:white}
 th,td{padding:10px;border-bottom:1px solid #dae6ea;text-align:left} th{background:#edf5f5}
 .risk{font-weight:700;color:#b44a35} .ok{color:#087b65;font-weight:700} .warn{background:#fff8e8;border-left:4px solid #d79b23;padding:12px}
+@media(max-width:760px){body{padding:12px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.num{font-size:19px}.panel{overflow:auto}table{min-width:510px}}
 </style>
 <h1>会员流失运营决策</h1>
 <p class="muted">离线回放 Demo · 用户为合成示例，不对应真实会员</p>
 <div class="cards">
-<div class="card">评分日期<div class="num">2017-02-14</div></div>
+<div class="card">模拟评分日期<div class="num">2017-02-14</div></div>
 <div class="card">到期会员<div class="num">5,610</div></div>
 <div class="card">今日触达上限<div class="num">561 人</div></div>
-<div class="card">历史覆盖率<div class="num">74.55%</div></div>
+<div class="card">52 天历史覆盖率<div class="num">74.55%</div></div>
 </div>
 <h2>策略选择</h2>
-<div class="panel"><table><tr><th>策略</th><th>触达人数</th><th>流失覆盖率</th><th>决策</th></tr>
+<div class="panel"><table><tr><th>策略</th><th>模拟日名额</th><th>历史流失覆盖率</th><th>决策</th></tr>
 <tr><td>业务规则</td><td>561</td><td>62.47%</td><td>当前基线</td></tr>
 <tr><td>风险排序</td><td>561</td><td>74.55%</td><td class="ok">推荐</td></tr>
 <tr><td>风险 × 价值</td><td>561</td><td>69.88%</td><td>暂不采用</td></tr></table>
@@ -30,11 +31,11 @@ th,td{padding:10px;border-bottom:1px solid #dae6ea;text-align:left} th{backgroun
 <div class="warn"><b>示例异常日：2017-01-29</b><br>
 流失率较前 7 日上升 <b>27.31 个百分点</b>。用户结构变化贡献 <b>21.70 个百分点</b>，组内风险变化贡献 <b>5.61 个百分点</b>。<br>
 建议先检查到期用户结构、自动续费人数和交易入库延迟，再决定是否扩大触达。</div>
-<h2>Evidence-to-Action</h2>
-<div class="panel"><p><b>建议：</b>优先触达未自动续费且近 7 日活跃明显下降的会员。</p>
-<p><b>证据：</b><code>source_id=cohort_renewal_07</code>；风险前 10% 覆盖率 75.97%；每日预算上限 10%。</p>
-<p class="ok">Schema / source_id / 数字一致性 / 预算约束：PASS</p>
-<p class="muted">系统拒绝“该策略一定提升续费率”等缺少实验依据的结论。</p></div>
-<h2>口径说明</h2>
-<p class="muted">页面使用时间外回测和历史回放结果。流失覆盖率不等于真实挽回率；统计贡献分解不等于因果结论。7 天 Demo 中完整模型命中 21 条，统计特征基线命中 19 条。</p>
-</html>
+<h2>异动日报 · 数字核验</h2>
+<div class="panel"><p><b>1 月 29 日｜主要变化来自会员结构</b></p>
+<table><tr><th>核验项</th><th>统计工具输出</th><th>核验依据</th></tr>
+<tr><td>总变化</td><td>+27.307 个百分点</td><td>当日对比前七日合并</td></tr>
+<tr><td>结构贡献</td><td>+21.702 个百分点</td><td>自动续费与非自动续费人群占比变化</td></tr>
+<tr><td>组内贡献</td><td>+5.605 个百分点</td><td>两组内部流失率变化</td></tr></table>
+<p>后 30 天直接生成有 26 份四项全对，字段绑定后为 18 份，重试后仍为 18 份。固定日报采用规则模板。若模型把“组内变化”列为主导项，程序会比较两项贡献的绝对值并标记错误。仅反馈错误字段，重试一次仍不通过则使用统计模板。</p>
+<p class="muted">以上为规则核验示例，统计贡献不等于因果效应。<a href="report.html">查看模型评估 →</a></p></div></html>

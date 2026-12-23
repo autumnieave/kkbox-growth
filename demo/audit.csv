@@ -1,0 +1,9 @@
+split,h,quality,n
+test,1,ok,400
+test,7,ok,400
+test,14,ok,400
+test,30,ok,400
+train,1,ok,1191
+train,7,ok,1191
+train,14,ok,1191
+train,30,ok,1191

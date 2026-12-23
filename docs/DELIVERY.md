@@ -12,7 +12,7 @@
 
 ## 可复现入口
 
-- 演示：`demo/report.html`、`demo/decision.html`
+- 演示：`demo/report.html`、`demo/decision.html`、`demo/daily_report.html`
 - 结果：`RESULTS.md`
 - 统一离线评估：`evaluation.py calibration` / `evaluation.py strategies`
 - LLM 证据链路：`evidence.py`、`decision.py`

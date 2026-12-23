@@ -9,20 +9,20 @@
 </style>
 </head>
 <body>
-<div class="hero"><div><h1>会员流失模型评估</h1><p class="muted">KKBOX Growth · 时间外回测 · 用户哈希抽样 1/16</p></div><div class="tag">模型评估 → 运营名单</div></div>
-<p class="callout"><b>评估结论：</b>增加近期听歌行为后，风险排序 AP 从 <b>0.5412</b> 提升到 <b>0.6008</b>；在固定预算回放中，模型名单覆盖率比业务规则高 <b>12.08 个百分点</b>。趋势特征有小幅增益，但未提高固定名额下的命中数。</p>
+<div class="hero"><div><h1>会员流失模型评估</h1><a href="daily_report.html" style="color:#07695b;font-weight:600">查看会员流失日报 →</a><p class="muted">KKBOX Growth · 时间外回测 · 用户哈希抽样 1/16</p></div><div class="tag">模型评估 → 运营名单</div></div>
+<p class="callout"><b>评估结论：</b>增加近期听歌行为后，风险排序 AP 从 <b>0.5652</b> 提升到 <b>0.6440</b>；在固定预算回放中，模型名单覆盖率比业务规则高 <b>12.08 个百分点</b>。</p>
 <div class="cards">
-<div class="card"><div class="label">交易特征基线 AP</div><div class="num">0.5412</div><div class="small muted">LightGBM</div></div>
-<div class="card"><div class="label">行为统计模型 AP</div><div class="num">0.6008</div><div class="small good">+0.0596</div></div>
-<div class="card"><div class="label">提前 14 天 Top 10% 覆盖</div><div class="num">75.97%</div><div class="small muted">流失事件覆盖率</div></div>
+<div class="card"><div class="label">交易特征基线 AP</div><div class="num">0.5652</div><div class="small muted">CatBoost</div></div>
+<div class="card"><div class="label">行为统计模型 AP</div><div class="num">0.6440</div><div class="small good">+0.0788</div></div>
+<div class="card"><div class="label">提前 14 天 Top 10% 覆盖</div><div class="num">76.48%</div><div class="small muted">流失事件覆盖率</div></div>
 <div class="card"><div class="label">预算回放相对规则</div><div class="num">+12.08pp</div><div class="small muted">74.55% vs 62.47%</div></div>
 </div>
 <h2>1. 特征消融：行为信息是否带来增益？</h2>
-<div class="grid"><div class="panel"><h3>AP 对比</h3><p class="small muted">AP 用于衡量风险排序质量，越高越好。</p><div>交易特征 <b>0.5412</b><div class="bar"><span style="width:77.3%"></span></div></div><div>+ 30 日听歌统计 <b>0.6008</b><div class="bar"><span style="width:85.8%"></span></div></div><div>+ 沉默/变化/斜率 <b>0.6038</b><div class="bar"><span style="width:86.3%"></span></div></div></div><div class="panel"><h3>解释</h3><p>交易数据能识别基础续费风险，但近期活跃度更接近“用户正在流失”的行为信号。</p><p>趋势特征的额外收益较小，说明行为统计已经捕捉了主要信号；在二月整月前 10% 名单中，加入趋势后命中数从 2,388 降至 2,385。</p></div></div>
+<div class="grid"><div class="panel"><h3>CatBoost · 52 天合并 AP</h3><div>交易 <b>0.5652</b><div class="bar"><span style="width:56.52%"></span></div></div><div>加入听歌统计 <b>0.6440</b><div class="bar"><span style="width:64.4%"></span></div></div><div>统计 + PCA <b>0.6487</b><div class="bar"><span style="width:64.87%"></span></div></div><div>统计 + MAE（三次均值） <b>0.6507</b><div class="bar"><span style="width:65.07%"></span></div></div></div><div class="panel"><h3>为什么保留统计版？</h3><p>掩码自编码器重建 30 天行为序列，输出 8 维向量。三个种子的固定预算命中为 4,173、4,158、4,163 次，未超过 PCA 的 4,179 次。</p><p>AP 衡量全局排序，名单取决于每天的前 10%。运营回放采用统计版。</p></div></div>
 <h2>2. 提前多久预警？</h2>
-<div class="panel"><h3>固定到期队列 · 风险前 10% 的流失覆盖率</h3>
-<table><tr><th>提前 7 天</th><th>提前 14 天</th><th>提前 30 天</th></tr><tr><td>76.83%</td><td>75.97%</td><td>73.21%</td></tr></table>
-<p>从提前一周改为提前两周，覆盖率低 0.86 个百分点，多出 7 天安排提醒。此处按整批排序，逐日预算下需另做回放。</p></div>
+<div class="panel"><h3>2 月共同到期队列（48,719 次） · 风险前 10% 的流失覆盖率</h3>
+<table><tr><th>提前 7 天</th><th>提前 14 天</th><th>提前 30 天</th></tr><tr><td>77.41%</td><td>76.48%</td><td>74.31%</td></tr></table>
+<p>从提前一周改为提前两周，覆盖率低 0.93 个百分点，多出 7 天安排提醒。此处按整批排序，逐日预算下需另做回放。</p></div>
 <h2>3. 名单如何转成运营动作？</h2><div class="panel">每日按风险排序分配 10% 名额。另用分组统计拆解流失率变化，核验日报的主导项和数字。<a href="decision.html">查看运营决策页 →</a></div>
 <details><summary>数据来源</summary><p class="small muted">以下字段用于离线复核：Recall、Lift、AP、Log Loss、Brier。模型页面只把能支持决策的指标放在主视图。</p><p class="small">合成数据示例见 <code>demo/scores.csv</code>、<code>demo/shap.csv</code>；真实回测摘要见 <code>docs/RESULTS.md</code>。</p></details>
 <p class="muted small">页面使用时间外回测与历史回放结果，不代表真实挽回率；SHAP 用于解释模型排序，不表示干预效果。</p>

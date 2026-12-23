@@ -10,7 +10,7 @@ th,td{padding:10px;border-bottom:1px solid #dae6ea;text-align:left} th{backgroun
 .risk{font-weight:700;color:#b44a35} .ok{color:#087b65;font-weight:700} .warn{background:#fff8e8;border-left:4px solid #d79b23;padding:12px}
 @media(max-width:760px){body{padding:12px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.num{font-size:19px}.panel{overflow:auto}table{min-width:510px}}
 </style>
-<h1>会员流失运营决策</h1>
+<h1>会员流失运营决策</h1><a href="daily_report.html" style="color:#07695b;font-weight:600">查看会员流失日报 →</a>
 <p class="muted">离线回放 Demo · 用户为合成示例，不对应真实会员</p>
 <div class="cards">
 <div class="card">模拟评分日期<div class="num">2017-02-14</div></div>
@@ -18,12 +18,9 @@ th,td{padding:10px;border-bottom:1px solid #dae6ea;text-align:left} th{backgroun
 <div class="card">今日触达上限<div class="num">561 人</div></div>
 <div class="card">52 天历史覆盖率<div class="num">74.55%</div></div>
 </div>
-<h2>策略选择</h2>
-<div class="panel"><table><tr><th>策略</th><th>模拟日名额</th><th>历史流失覆盖率</th><th>决策</th></tr>
-<tr><td>业务规则</td><td>561</td><td>62.47%</td><td>当前基线</td></tr>
-<tr><td>风险排序</td><td>561</td><td>74.55%</td><td class="ok">推荐</td></tr>
-<tr><td>风险 × 价值</td><td>561</td><td>69.88%</td><td>暂不采用</td></tr></table>
-<p class="muted">历史回放中，模型相较业务规则净多识别 670 次流失；该结果不是实际挽回人数。</p></div>
+<h2>52 天回放 · 不必每天选满</h2>
+<div class="panel"><table><tr><th>策略</th><th>入选人次</th><th>流失覆盖率</th><th>名单命中率</th></tr>
+<tr><td>组合规则</td><td>9,858</td><td>62.47%</td><td>35.14%</td></tr><tr><td>固定比例</td><td>9,858</td><td>74.55%</td><td>41.94%</td></tr><tr><td>动态结转</td><td>8,606</td><td>74.50%</td><td>48.00%</td></tr><tr><td>结余释放</td><td>9,858</td><td>75.38%</td><td>42.40%</td></tr></table><p>相同名额下，固定排序比业务规则多识别 670 次流失。若优先节约资源，动态结转少选 1,252 人次（12.70%），仅少命中 3 次。</p><p class="muted">覆盖率以全部流失事件为分母，命中率以名单人次为分母。命中不代表挽回。</p></div>
 <h2>优先触达名单</h2>
 <div class="panel"><table><tr><th>用户</th><th>风险等级</th><th>风险概率</th><th>入选原因</th><th>建议动作</th></tr><tr><td>demo_001</td><td class='risk'>高</td><td>0.82</td><td>未自动续费；近 7 日沉默；活跃斜率下降</td><td>发送续费提醒</td></tr><tr><td>demo_002</td><td class='risk'>高</td><td>0.76</td><td>取消标记；近 30 日收听量下降</td><td>推送低价续费方案</td></tr><tr><td>demo_003</td><td class='risk'>中</td><td>0.64</td><td>连续两周活跃频次下降</td><td>轻触达并观察</td></tr><tr><td>demo_004</td><td class='risk'>中</td><td>0.58</td><td>到期临近；近期活跃不稳定</td><td>纳入次级名单</td></tr></table>
 <p class="muted">名单字段为展示用合成样例。生产环境应使用脱敏 ID，并由业务系统执行频控。</p></div>

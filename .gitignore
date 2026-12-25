@@ -7,6 +7,9 @@ dist/
 
 # credentials and local environments
 *.json
+!workbench/aggregate.json
+!workbench/examples.json
+!tests/desk_cases.json
 !.vscode/settings.json
 .env
 *.key

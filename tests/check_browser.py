@@ -12,6 +12,12 @@ with sync_playwright() as pw:
         assert value in page.inner_text('body')
         page.click('a[href="daily_report.html"]')
         assert page.locator('option').count() == 45
-        page.click('#example')
+        audit = page.locator('#audit')
+        assert audit.is_hidden()
+        page.select_option('#date', value='2017-01-31')
+        assert '统计模板回退' in page.inner_text('.hero')
+        assert audit.is_hidden()
+        page.locator('#report > details > summary').click()
+        assert audit.is_visible()
         assert 'delta_total_change' in page.inner_text('#audit')
     browser.close()

@@ -24,6 +24,8 @@ const cols=['续费状态','前 7 日流失 / 到期','当日流失 / 到期','�
 const contributions=r.groups.map(([n0,y0,n1,y1])=>50*(n0/(a[0]+b[0])+n1/r.n)*(y1/n1-y0/n0));
 const focus=Math.abs(contributions[0])>=Math.abs(contributions[1])?0:1;
 cols.push('组内贡献（百分点）');group.forEach((g,j)=>g.push(pp(contributions[j])));
+const mixContributions=r.groups.map(([n0,y0,n1,y1])=>50*((y0/n0+y1/n1)*(n1/r.n-n0/(a[0]+b[0]))));
+cols.push('结构贡献（百分点）');group.forEach((g,j)=>g.push(pp(mixContributions[j])));
 const action=r.driver==='mix'?`非自动续费会员占比 ${group[0][3]}。优先核对套餐到期周期及批量到期情况，再判断是否调整提醒节奏。`:r.driver==='tie'?'两项贡献绝对值相同，同时核对到期结构和各组续费记录。':`${group[focus][0]}组流失率 ${group[focus][4]}，按两期平均占比加权后贡献 ${group[focus][5]} 个百分点，绝对贡献最大。先核对该组样本量与续费记录，再排查行为变化。`;
 const budget=`${r.cut} 按 CatBoost 风险排序，从 ${fmt(r.n)} 次到期机会中选出 ${fmt(r.k)} 次。${r.mature} 标签成熟后，名单命中 ${r.hits} / ${r.y} 次流失，覆盖 ${pct(r.hits,r.y)}。`;
 const bar=(name,x)=>`<div class="line">${name}<strong>${pp(x)}</strong></div><div class="track"><i class="${x>0?'up':''}" style="width:${100*Math.abs(x)/Math.max(.001,Math.abs(r.mix),Math.abs(r.within))}%"></i></div>`;
@@ -31,10 +33,10 @@ const audit=ok?'已核对总变化、结构贡献、组内贡献和主导项。'
 $('report').innerHTML=`<section class="hero"><small>${r.date}　/　${i<15?'诊断期':'评测期'}　·　${ok?'Qwen 字段已核验':'统计模板回退'}</small><h2>主导项：${title}</h2><p>${lead}</p></section>
 <div class="grid">${[['到期机会',fmt(r.n),'按到期日统计'],['流失事件',fmt(r.y),'到期后 30 天确认'],['流失率',now,'前 7 日合并 '+ref],['名单覆盖率',pct(r.hits,r.y),'每日 10% 名额']].map(x=>`<article><small>${x[0]}</small><div class="num">${x[1]}</div><small>${x[2]}</small></article>`).join('')}</div>
 <div class="grid two"><article><h2>流失率变化拆解 <small>　单位：百分点</small></h2>${bar('会员结构',r.mix)}${bar('组内风险',r.within)}<small>按贡献绝对值比较；橙色推高流失率，绿色拉低。</small></article><article><h2>优先排查 <small>　规则建议</small></h2><p>${action}</p><small>统计贡献仅描述变化来源，不能确认业务原因。</small></article></div>
-<section><h2>分组证据</h2><div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${group.map(g=>`<tr>${g.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">来源：续费分组汇总 cohorts.csv。前 7 日合并计数后求比率，按两期平均组内流失率与平均组别占比对称分解。尾差来自四舍五入。</p></section>
+<section><h2>分组证据</h2><div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${group.map(g=>`<tr>${g.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">来源：续费分组汇总 cohorts.csv。对前 7 日合并基线与当日进行对称分解：组别结构项 = 两期平均组内流失率 × 组别占比变化；组内项 = 两期平均组别占比 × 组内流失率变化。各组结构项之和对应整体结构贡献，组内项之和对应整体组内贡献。贡献描述统计关系，不代表真实业务原因。</p></section>
 <section><h2>触达名单回放</h2>${budget}<p class="note">来源：replay.csv · fixed。名额按日向下取整。历史命中不等于实际触达或挽回。</p></section>
-<section><div class="line"><h2>Qwen2.5-7B · 历史回答核验</h2><span class="pill ${ok?'':'warn'}">${status}</span></div><p id="audit"></p><details><summary>查看模型原答与字段说明</summary><pre id="raw"></pre>delta 总变化，mix 结构贡献，within 组内贡献，driver 主导项。</details><p class="note">模型读取统计值并判断主导项。页面按核验后的字段套用摘要模板，不在线调用模型。后 30 天有 26 份四项全对，4 份回退。</p><button id="example">查看回退案例 · 01-31</button></section>`;
-$('raw').textContent=r.raw;$('audit').textContent=audit;$('example').onclick=()=>show(rows.findIndex(x=>x.date==='2017-01-31'));
+<details><summary>离线模型核验 · Qwen2.5-7B（历史评测，不参与当前运行）</summary><p><span class="pill ${ok?'':'warn'}">${status}</span></p><p id="audit"></p><details><summary>查看所选日期的模型原答与字段说明</summary><pre id="raw"></pre>delta 总变化，mix 结构贡献，within 组内贡献，driver 主导项。</details><p class="note">模型读取已计算的统计值并判断主导项。历史页面按通过核验的字段套用摘要模板；未通过日期回退到统计模板。后 30 天有 26 份四项全对，4 份回退。当前可运行日报由统计计算和规则模板生成，不在线调用模型。</p></details>`;
+ $('raw').textContent=r.raw;$('audit').textContent=audit;
 md=[`# 会员流失日报 · ${r.date}（历史回放）`,`主导项：${title}。${lead}`,`## 规则排查建议\n${action} 统计贡献不等于因果。`,`## 分组证据 · cohorts.csv\n`+[cols,cols.map(()=>'---'),...group].map(g=>'|'+g.join('|')+'|').join('\n'),`## 固定名额回放 · replay.csv\n${budget} 命中不等于挽回。`,`## Qwen2.5-7B 历史回答 · ${status}\n${audit}\n\n原答（未经修正）：\n\n    ${r.raw}`].join('\n\n');}
 sel.onchange=()=>show(sel.selectedIndex);$('prev').onclick=()=>show(sel.selectedIndex-1);$('next').onclick=()=>show(sel.selectedIndex+1);
 $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown;charset=utf-8'}));a.download='KKBOX-'+sel.value+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};

@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>KKBOX · 会员增长分析</title><style>*{box-sizing:border-box}
+:root{--ink:#142e40;--muted:#576f7e;--line:#dce5ea;--green:#007c70;--blue:#4166cb;--rust:#b44b2b;--bg:#f3f6f8}
+body{margin:0;font:14px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.wrap{width:min(1220px,94%);margin:auto}
+header{background:#102b3c;color:white}
+.head,.brand,nav,.row,footer,.tabs,.key,.spread{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.head,footer,.spread{justify-content:space-between}
+.head{min-height:68px}
+.brand{font-size:20px;font-weight:800;letter-spacing:.4px;gap:9px}
+.brand span{font-size:14px;color:#aac4d0;font-weight:500;border-left:1px solid #526879;padding-left:12px}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid #ccd9df;border-radius:7px;background:white;padding:7px 12px;max-width:100%}
+button,select,summary{cursor:pointer}
+button{font-weight:600;transition:background .13s}
+button:hover{background:#e6f7f3;border-color:#81c7b9}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #49acfc}
+nav button,#help{color:#c0d3de;background:none;border:0}
+nav button{padding:21px 12px 18px;border-radius:0;border-bottom:3px solid transparent}
+nav button.on,nav button:hover,#help:hover{color:white;background:#1b3b4c}
+nav button.on{border-color:#37d6bf}
+main.wrap{padding:28px 0 4px;min-height:74vh}
+h1,h2,h3,p{margin:0}
+h1{font-size:26px;letter-spacing:-.5px;line-height:1.35}
+h2{font-size:17px;line-height:1.5}
+h3{font-size:15px}
+small,.small,.caption,footer,.muted{color:var(--muted);font-size:13px}
+.caption{margin-top:6px}
+.row,.key{gap:9px}
+.key{font-weight:600;font-size:13px;color:var(--green);margin-bottom:6px}
+.tag,.state{display:inline-block;background:#e1f4ef;color:#086c61;padding:3px 9px;border-radius:5px;font-size:12px;font-weight:600}
+.tag.blue{background:#ecf1ff;color:#3453ab}
+.tag.warn,.state.bad{background:#fff1e8;color:#a5431d}
+.state.wait{background:#eef1f5;color:#52677c}
+.primary,.primary:hover{color:white;background:var(--green);border-color:var(--green)}
+.primary:hover{background:#05685e}
+.text{background:none;border:none;padding:4px 0;color:var(--green)}
+.cards,.columns,.two{display:grid;gap:18px;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:20px}
+.columns{grid-template-columns:minmax(0,2fr) minmax(315px,1fr);align-items:start}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.box,dialog{background:white;border:1px solid var(--line);border-radius:13px;padding:21px;box-shadow:0 2px 4px #1b445304;min-width:0}
+.stack{display:grid;gap:17px;grid-template-columns:minmax(0,1fr)}
+.stat{position:relative;padding:17px 19px}
+.stat b{font-size:30px;display:block;line-height:1.6;letter-spacing:-.8px}
+.stat svg{width:34%;position:absolute;right:16px;top:40px}
+.tabs{gap:2px;background:#edf2f5;border-radius:8px;padding:3px;width:fit-content}
+.tabs button{padding:5px 11px;background:transparent;border:0;font-size:13px;font-weight:500;color:var(--muted)}
+.tabs button.on,.tabs button:hover{background:white;color:var(--green);box-shadow:0 1px 4px #22384516;font-weight:600}
+.plot svg{display:block;width:100%}
+.plot text{font-family:inherit;fill:#617989;font-size:12px}
+.legend{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 5px 0 10px;background:var(--green)}
+.legend.alt{background:#597ce1}
+.note,blockquote{background:#eff8f6;border-radius:8px;padding:13px 15px;color:#195d55;margin:14px 0 0}
+.note.gray,blockquote{background:#f3f6fa;color:#3f566d}
+.task{display:block;width:100%;text-align:left;border:0;border-radius:0;border-top:1px solid var(--line);padding:14px 0;font-weight:400}
+.task:first-of-type{margin-top:12px}
+.task:last-child{padding-bottom:3px}
+.task b{font-size:15px;display:block;margin:5px 0}
+.task i{float:right;font-style:normal;color:var(--green);font-size:20px}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;margin:12px 0 2px;text-align:right}
+td,th{padding:10px;border-bottom:1px solid #e7edf0}
+th{color:var(--muted);font-size:13px;background:#f5f8fa;font-weight:500}
+td:first-child,th:first-child{text-align:left}
+tr:last-child td{border:0}
+tr.active{background:#eef9f6;color:#006a61;font-weight:600}
+details{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+summary{font-weight:600;color:var(--green)}
+.section{margin-top:18px}
+.bar{display:grid;grid-template-columns:115px 1fr 100px;align-items:center;gap:10px;margin:11px 0}
+.bar b{text-align:right}
+.track{height:10px;border-radius:4px;background:#eff2f6;overflow:hidden}
+.track span{display:block;height:100%;background:var(--blue)}
+.track .positive{background:#009c86}
+aside .box:first-child{border-top:3px solid var(--green)}
+.check{border-top:1px solid var(--line);padding-top:13px;margin-top:14px}
+.check p,.check small{display:block;margin-top:5px}
+.check details{margin-top:6px;padding:0;border:none}
+.check summary{font-size:13px}
+textarea{width:100%;resize:vertical;margin:6px 0;min-height:78px}
+input[type=number]{width:98px}
+footer.wrap{padding:18px 0 28px;font-size:12px}
+dialog{width:min(660px,96%);color:inherit;max-height:90vh;padding:24px}
+dialog::backdrop{background:#0d293c70}
+.close{float:right;font-size:22px;padding:0 10px}
+pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:10px 20px;border-radius:8px;z-index:3}
+#toast:empty{display:none}
+@media(max-width:950px){
+.columns{grid-template-columns:minmax(0,1fr)}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.brand span{display:none}
+}
+@media(max-width:730px){
+.head{padding-top:12px;gap:4px}
+nav{order:3;width:100%;justify-content:space-between;gap:0}
+nav button{padding:12px 4px 10px;font-size:13px}
+.wrap{width:93%}
+main.wrap{padding-top:18px}
+h1{font-size:22px}
+.two{grid-template-columns:minmax(0,1fr)}
+.cards,.columns,.two{gap:10px;margin-top:13px}
+.box{padding:15px}
+.stat{padding:12px}
+.stat svg{display:none}
+.stat b{font-size:25px}
+.stat small{font-size:12px}
+.bar{grid-template-columns:102px 1fr 88px;font-size:13px;gap:6px}
+.plot{overflow-x:auto}
+.plot svg{min-width:515px}
+td,th{padding:9px}
+}
+@media print{header,button,#toast,footer{display:none}.columns{display:block}aside{display:none}.box{box-shadow:none;break-inside:avoid}}
+
+.review{border-block:1px solid #dce6ea;padding:16px 0;margin:14px 0;overflow-wrap:anywhere}
+.review textarea{min-height:68px;width:100%;margin:8px 0;display:block}
+.review .part{padding:7px 0}
+.review small{display:block;margin-bottom:4px}
+.review select:first-child{min-width:0;flex:1;max-width:100%}
+.review input[type=file]{width:100%;max-width:100%;font-size:12px}
+.review .note{margin-top:12px}
+.review .note p{margin:8px 0}
+</style>
+<header><div class="wrap head">
+<div class="brand"><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#24dbc2"/><path d="M8 15v6m5-11v16m5-20v24m5-19v14m5-9v4" stroke="#092739" stroke-width="3" stroke-linecap="round"/></svg>KKBOX <span>会员增长</span></div>
+<nav id="nav"></nav><button id="help" data-act="help">口径与方法 ⓘ</button>
+</div></header>
+<main class="wrap" id="main"></main>
+<footer class="wrap"><span>KKBOX Growth　/　历史模拟 · 计划入选不代表真实送达或挽回</span><span id="run"></span></footer>
+<dialog id="modal" aria-labelledby="dialogTitle"><form method="dialog"><button class="close" aria-label="关闭">×</button></form><div id="panel"></div></dialog>
+<div id="toast" role="status"></div>
+<script>const db={"version":1,"through":"2017-03-30","daily":[["2017-01-08",1706,110,170,91],["2017-01-09",1866,107,186,83],["2017-01-10",1817,140,181,109],["2017-01-11",1720,99,172,76],["2017-01-12",1714,114,171,80],["2017-01-13",1591,117,159,88],["2017-01-14",1528,105,152,78],["2017-01-15",1739,109,173,88],["2017-01-16",1984,136,198,96],["2017-01-17",1803,126,180,88],["2017-01-18",1657,97,165,73],["2017-01-19",1632,96,163,82],["2017-01-20",1765,88,176,68],["2017-01-21",1727,109,172,86],["2017-01-22",1631,106,163,91],["2017-01-23",1650,106,165,79],["2017-01-24",1552,74,155,62],["2017-01-25",1714,97,171,73],["2017-01-26",1636,94,163,80],["2017-01-27",1561,97,156,80],["2017-01-28",418,100,41,38],["2017-01-29",330,112,33,29],["2017-01-30",300,81,30,23],["2017-01-31",7626,138,762,102],["2017-02-01",2179,109,217,86],["2017-02-02",1841,98,184,73],["2017-02-03",2009,125,200,99],["2017-02-04",2044,109,204,89],["2017-02-05",1973,128,197,101],["2017-02-06",2212,126,221,92],["2017-02-07",1705,127,170,89],["2017-02-08",1710,111,171,86],["2017-02-09",1862,126,186,97],["2017-02-10",1797,106,179,83],["2017-02-11",1697,87,169,69],["2017-02-12",1728,118,172,89],["2017-02-13",1635,117,163,90],["2017-02-14",1552,108,155,73],["2017-02-15",1740,107,174,83],["2017-02-16",1955,104,195,81],["2017-02-17",1791,98,179,70],["2017-02-18",1662,116,166,93],["2017-02-19",1731,102,173,91],["2017-02-20",1760,102,176,74],["2017-02-21",1746,92,174,71],["2017-02-22",1623,80,162,63],["2017-02-23",1664,102,166,80],["2017-02-24",1580,74,158,58],["2017-02-25",1756,98,175,72],["2017-02-26",1720,111,172,80],["2017-02-27",1614,96,161,72],["2017-02-28",7823,110,782,87]],"weeks":[{"start":"2017-02-15","end":"2017-02-21","population":[[1518,565],[10867,156]],"selected":[[1166,518],[71,45]],"ap":0.6303061050528519,"segment_ap":[0.7028976367186202,0.2901230701117123],"n":12385,"e":721,"k":1237,"h":563,"rate":0.05821558336697618,"precision":0.4551333872271625,"recall":0.7808599167822469,"lift":7.818067962286279},{"start":"2017-02-22","end":"2017-02-28","population":[[1527,513],[16253,158]],"selected":[[1162,455],[614,57]],"ap":0.49847891900681646,"segment_ap":[0.5384021691797846,0.2963005510067088],"n":17780,"e":671,"k":1776,"h":512,"rate":0.03773903262092238,"precision":0.2882882882882883,"recall":0.7630402384500745,"lift":7.638995179978787}],"matched":[{"start":"2017-02-15","end":"2017-02-20","population":[[1291,495],[9348,134]],"selected":[[1002,453],[61,39]],"ap":0.6398028346461875,"segment_ap":[0.7126823770706863,0.287773337876511],"n":10639,"e":629,"k":1063,"h":492,"rate":0.05912209794153586,"precision":0.4628410159924741,"recall":0.7821939586645469,"lift":7.82856211310641},{"start":"2017-02-22","end":"2017-02-27","population":[[1296,447],[8661,114]],"selected":[[931,389],[63,36]],"ap":0.5289042067536603,"segment_ap":[0.5675215110115478,0.29336810729006524],"n":9957,"e":561,"k":994,"h":425,"rate":0.056342271768605,"precision":0.4275653923541248,"recall":0.7575757575757576,"lift":7.58871410279861}],"cases":[{"date":"2017-01-15","base":[[1773,648],[10169,144]],"current":[[254,87],[1485,22]],"probes":[{"silent":[[122,98],[17,14]],"listening":[[794,245],[112,28]],"plan":[[1363,289],[192,37]],"cancelled":[[0,0],[0,0]]},{"silent":[[3453,64],[509,7]],"listening":[[3681,46],[502,10]],"plan":[[10169,144],[1485,22]],"cancelled":[[38,30],[15,10]]}],"start":"2017-01-08","end":"2017-01-14","effects":[-0.0817085662210542,-0.33815630279240666,0.05578003459862753]},{"date":"2017-01-16","base":[[1789,644],[10186,147]],"current":[[270,106],[1714,30]],"probes":[{"silent":[[116,94],[20,13]],"listening":[[793,236],[141,50]],"plan":[[1381,290],[209,59]],"cancelled":[[0,0],[0,0]]},{"silent":[[3464,67],[589,13]],"listening":[[3661,49],[630,11]],"plan":[[10186,147],[1714,30]],"cancelled":[[45,33],[6,4]]}],"start":"2017-01-09","end":"2017-01-15","effects":[-0.47943400051138024,0.4655511686583378,0.26329356658265374]},{"date":"2017-01-17","base":[[1801,662],[10292,158]],"current":[[240,96],[1563,30]],"probes":[{"silent":[[117,90],[29,21]],"listening":[[816,250],[114,41]],"plan":[[1395,317],[185,51]],"cancelled":[[0,0],[0,0]]},{"silent":[[3554,72],[541,11]],"listening":[[3699,56],[550,6]],"plan":[[10292,158],[1563,30]],"cancelled":[[46,34],[5,4]]}],"start":"2017-01-10","end":"2017-01-16","effects":[-0.5797390655569523,0.45727850704611145,0.33003103319999794]},{"date":"2017-01-18","base":[[1753,644],[10326,162]],"current":[[220,77],[1437,20]],"probes":[{"silent":[[120,89],[16,9]],"listening":[[814,257],[105,42]],"plan":[[1371,327],[177,44]],"cancelled":[[0,0],[0,0]]},{"silent":[[3588,75],[498,9]],"listening":[[3672,49],[477,7]],"plan":[[10326,162],[1437,20]],"cancelled":[[44,33],[6,5]]}],"start":"2017-01-11","end":"2017-01-17","effects":[-0.42496379398641626,-0.24135748197886395,-0.152463606479566]},{"date":"2017-01-19","base":[[1753,646],[10263,158]],"current":[[171,77],[1461,19]],"probes":[{"silent":[[127,91],[12,11]],"listening":[[822,265],[66,26]],"plan":[[1369,334],[125,35]],"cancelled":[[0,0],[0,0]]},{"silent":[[3561,67],[520,9]],"listening":[[3599,50],[513,5]],"plan":[[10263,158],[1461,19]],"cancelled":[[46,34],[7,5]]}],"start":"2017-01-12","end":"2017-01-18","effects":[-1.6246510564612844,1.0249983448616002,-0.20907290914128918]},{"date":"2017-01-20","base":[[1664,634],[10270,152]],"current":[[190,65],[1575,23]],"probes":[{"silent":[[127,94],[7,2]],"listening":[[769,254],[91,23]],"plan":[[1287,326],[148,29]],"cancelled":[[0,0],[0,0]]},{"silent":[[3583,65],[563,10]],"listening":[[3588,48],[556,5]],"plan":[[10270,152],[1575,23]],"cancelled":[[48,34],[8,6]]}],"start":"2017-01-13","end":"2017-01-19","effects":[-1.1024746707170165,-0.4806287955231329,-0.017285072991915965]},{"date":"2017-01-21","base":[[1598,597],[10510,160]],"current":[[231,85],[1496,24]],"probes":[{"silent":[[113,80],[24,21]],"listening":[[742,239],[114,40]],"plan":[[1237,299],[175,35]],"cancelled":[[0,0],[0,0]]},{"silent":[[3676,67],[504,12]],"listening":[[3667,50],[543,5]],"plan":[[10510,160],[1496,24]],"cancelled":[[52,38],[6,5]]}],"start":"2017-01-14","end":"2017-01-20","effects":[0.06318410569442286,-0.0747600318197839,0.07103404757965669]},{"date":"2017-01-22","base":[[1576,593],[10731,168]],"current":[[217,87],[1414,19]],"probes":[{"silent":[[125,91],[20,14]],"listening":[[743,250],[104,43]],"plan":[[1211,290],[164,39]],"cancelled":[[0,0],[0,0]]},{"silent":[[3724,71],[486,8]],"listening":[[3771,49],[503,5]],"plan":[[10731,168],[1414,19]],"cancelled":[[53,39],[8,6]]}],"start":"2017-01-15","end":"2017-01-21","effects":[0.18665073070695543,0.32184543942127125,-0.19288867165156287]},{"date":"2017-01-23","base":[[1539,593],[10660,165]],"current":[[219,80],[1431,26]],"probes":[{"silent":[[128,91],[15,10]],"listening":[[735,265],[112,43]],"plan":[[1183,292],[165,36]],"cancelled":[[0,0],[0,0]]},{"silent":[[3701,72],[519,12]],"listening":[[3772,44],[493,8]],"plan":[[10660,165],[1431,26]],"cancelled":[[46,35],[4,3]]}],"start":"2017-01-16","end":"2017-01-22","effects":[0.23550097370023143,-0.25912250105361934,0.23423988404929177]},{"date":"2017-01-24","base":[[1488,567],[10377,161]],"current":[[215,65],[1337,9]],"probes":[{"silent":[[123,88],[14,7]],"listening":[[706,258],[116,31]],"plan":[[1139,269],[172,33]],"cancelled":[[0,0],[0,0]]},{"silent":[[3631,71],[491,5]],"listening":[[3635,41],[499,1]],"plan":[[10377,161],[1337,9]],"cancelled":[[44,34],[4,2]]}],"start":"2017-01-17","end":"2017-01-23","effects":[0.43370140885783137,-1.0389119524790504,-0.7624414346046119]},{"date":"2017-01-25","base":[[1463,536],[10151,140]],"current":[[213,73],[1501,24]],"probes":[{"silent":[[108,74],[23,18]],"listening":[[708,248],[108,36]],"plan":[[1126,251],[163,36]],"cancelled":[[0,0],[0,0]]},{"silent":[[3581,65],[549,10]],"listening":[[3584,36],[530,6]],"plan":[[10151,140],[1501,24]],"cancelled":[[43,32],[8,4]]}],"start":"2017-01-18","end":"2017-01-24","effects":[-0.05767181267688389,-0.29587636179873483,0.1922633291424909]},{"date":"2017-01-26","base":[[1456,532],[10215,144]],"current":[[187,80],[1449,14]],"probes":[{"silent":[[115,83],[19,15]],"listening":[[711,242],[85,34]],"plan":[[1112,243],[142,41]],"cancelled":[[0,0],[0,0]]},{"silent":[[3632,66],[499,3]],"listening":[[3637,35],[533,5]],"plan":[[10215,144],[1449,14]],"cancelled":[[45,31],[11,8]]}],"start":"2017-01-19","end":"2017-01-25","effects":[-0.4020475626145034,0.746130721593219,-0.3904962376836074]},{"date":"2017-01-27","base":[[1472,535],[10203,139]],"current":[[194,80],[1367,17]],"probes":[{"silent":[[122,87],[10,5]],"listening":[[730,250],[116,47]],"plan":[[1129,249],[144,34]],"cancelled":[[0,0],[0,0]]},{"silent":[[3611,60],[492,8]],"listening":[[3657,35],[493,3]],"plan":[[10203,139],[1367,17]],"cancelled":[[49,34],[8,6]]}],"start":"2017-01-20","end":"2017-01-26","effects":[-0.06755596301988248,0.6123828089700671,-0.1038807111082736]},{"date":"2017-01-28","base":[[1476,550],[9995,133]],"current":[[217,95],[201,5]],"probes":[{"silent":[[125,90],[16,12]],"listening":[[755,274],[116,57]],"plan":[[1125,254],[157,41]],"cancelled":[[0,0],[0,0]]},{"silent":[[3540,58],[44,3]],"listening":[[3594,33],[89,1]],"plan":[[9995,133],[201,5]],"cancelled":[[49,34],[3,1]]}],"start":"2017-01-21","end":"2017-01-27","effects":[15.076582667465795,2.110545505864209,0.7821715669344992]},{"date":"2017-01-29","base":[[1462,560],[8700,114]],"current":[[265,105],[65,7]],"probes":[{"silent":[[117,81],[27,19]],"listening":[[757,291],[135,46]],"plan":[[1107,260],[199,53]],"cancelled":[[0,0],[0,0]]},{"silent":[[3080,49],[9,4]],"listening":[[3140,29],[29,1]],"plan":[[8700,114],[65,7]],"cancelled":[[46,30],[7,3]]}],"start":"2017-01-22","end":"2017-01-28","effects":[21.70180745178685,0.6244556511730767,4.980578189317305]},{"date":"2017-01-30","base":[[1510,578],[7351,102]],"current":[[242,76],[58,5]],"probes":[{"silent":[[124,86],[17,7]],"listening":[[788,294],[121,41]],"plan":[[1142,274],[188,36]],"cancelled":[[0,0],[0,0]]},{"silent":[[2603,45],[5,1]],"listening":[[2666,25],[29,2]],"plan":[[7351,102],[58,5]],"cancelled":[[45,27],[5,4]]}],"start":"2017-01-23","end":"2017-01-29","effects":[18.984270199026916,-3.3578141629257265,3.6994665460001483]},{"date":"2017-01-31","base":[[1533,574],[5978,81]],"current":[[233,92],[7393,46]],"probes":[{"silent":[[126,83],[23,17]],"listening":[[797,292],[115,42]],"plan":[[1165,274],[172,44]],"cancelled":[[0,0],[0,0]]},{"silent":[[2089,34],[2558,26]],"listening":[[2202,19],[2725,9]],"plan":[[5978,81],[7393,46]],"cancelled":[[46,28],[5,5]]}],"start":"2017-01-24","end":"2017-01-30","effects":[-6.503747099110954,0.2395883467264884,-0.6467857097686565]},{"date":"2017-02-01","base":[[1551,601],[12034,118]],"current":[[253,85],[1926,24]],"probes":[{"silent":[[135,93],[19,12]],"listening":[[796,303],[129,42]],"plan":[[1165,285],[204,47]],"cancelled":[[0,0],[0,0]]},{"silent":[[4156,55],[602,10]],"listening":[[4428,27],[723,6]],"plan":[[12034,118],[1926,24]],"cancelled":[[47,31],[10,8]]}],"start":"2017-01-25","end":"2017-01-31","effects":[0.0679549990684986,-0.593238025782937,0.23497552257151938]},{"date":"2017-02-02","base":[[1591,613],[12459,118]],"current":[[221,73],[1620,25]],"probes":[{"silent":[[131,87],[10,8]],"listening":[[817,309],[111,37]],"plan":[[1206,296],[168,35]],"cancelled":[[0,0],[0,0]]},{"silent":[[4209,55],[523,15]],"listening":[[4621,27],[600,8]],"plan":[[12459,118],[1620,25]],"cancelled":[[49,35],[12,6]]}],"start":"2017-01-26","end":"2017-02-01","effects":[0.23501337182248988,-0.6412397380424703,0.5265733074808224]},{"date":"2017-02-03","base":[[1625,606],[12630,129]],"current":[[284,107],[1725,18]],"probes":[{"silent":[[122,80],[12,10]],"listening":[[843,312],[144,53]],"plan":[[1232,290],[210,48]],"cancelled":[[0,0],[0,0]]},{"silent":[[4233,67],[535,8]],"listening":[[4688,30],[623,2]],"plan":[[12630,129],[1725,18]],"cancelled":[[50,33],[5,4]]}],"start":"2017-01-27","end":"2017-02-02","effects":[0.9976397884212335,0.04899682601291224,0.0192787970804012]},{"date":"2017-02-04","base":[[1715,633],[12988,130]],"current":[[264,95],[1780,14]],"probes":[{"silent":[[124,85],[13,10]],"listening":[[871,318],[145,49]],"plan":[[1298,304],[201,40]],"cancelled":[[0,0],[0,0]]},{"silent":[[4276,67],[611,7]],"listening":[[4818,29],[635,2]],"plan":[[12988,130],[1780,14]],"cancelled":[[47,31],[10,6]]}],"start":"2017-01-28","end":"2017-02-03","effects":[0.44497536739718696,-0.11365517668933661,-0.18805629885197409]},{"date":"2017-02-05","base":[[1762,633],[14567,139]],"current":[[265,106],[1708,22]],"probes":[{"silent":[[121,83],[14,10]],"listening":[[900,310],[133,56]],"plan":[[1342,303],[203,59]],"cancelled":[[0,0],[0,0]]},{"silent":[[4843,71],[563,10]],"listening":[[5364,30],[605,5]],"plan":[[14567,139],[1708,22]],"cancelled":[[54,36],[8,7]]}],"start":"2017-01-29","end":"2017-02-04","effects":[0.9728728986854523,0.49351173321052405,0.29341280745900994]},{"date":"2017-02-06","base":[[1762,634],[16210,154]],"current":[[257,95],[1955,31]],"probes":[{"silent":[[108,74],[19,14]],"listening":[[898,320],[126,43]],"plan":[[1346,309],[203,48]],"cancelled":[[0,0],[0,0]]},{"silent":[[5397,77],[581,13]],"listening":[[5940,34],[785,10]],"plan":[[16210,154],[1955,31]],"cancelled":[[55,40],[11,7]]}],"start":"2017-01-30","end":"2017-02-05","effects":[0.6387361774357415,0.10530718400672655,0.5675609062369321]},{"date":"2017-02-07","base":[[1777,653],[18107,180]],"current":[[282,109],[1423,18]],"probes":[{"silent":[[110,81],[14,7]],"listening":[[903,322],[159,58]],"plan":[[1361,321],[221,60]],"cancelled":[[0,0],[0,0]]},{"silent":[[5973,89],[511,6]],"listening":[[6696,42],[536,6]],"plan":[[18107,180],[1423,18]],"cancelled":[[61,43],[10,5]]}],"start":"2017-01-31","end":"2017-02-06","effects":[2.780357651193748,0.24268271403782268,0.2363420586922907]},{"date":"2017-02-08","base":[[1826,670],[12137,152]],"current":[[227,88],[1483,23]],"probes":[{"silent":[[101,71],[16,12]],"listening":[[947,338],[132,50]],"plan":[[1410,337],[178,49]],"cancelled":[[0,0],[0,0]]},{"silent":[[3926,69],[524,7]],"listening":[[4507,39],[606,13]],"plan":[[12137,152],[1483,23]],"cancelled":[[66,43],[9,6]]}],"start":"2017-02-01","end":"2017-02-07","effects":[0.07172362454569578,0.27331211987233867,0.2592052885877406]},{"date":"2017-02-09","base":[[1800,673],[11694,151]],"current":[[244,101],[1618,25]],"probes":[{"silent":[[98,71],[25,16]],"listening":[[950,346],[153,57]],"plan":[[1384,339],[187,54]],"cancelled":[[0,0],[0,0]]},{"silent":[[3848,66],[520,8]],"listening":[[4390,46],[704,19]],"plan":[[11694,151],[1618,25]],"cancelled":[[65,41],[8,6]]}],"start":"2017-02-02","end":"2017-02-08","effects":[-0.08926415885420476,0.5294711009805392,0.22029268399544036]},{"date":"2017-02-10","base":[[1823,701],[11692,151]],"current":[[242,88],[1555,18]],"probes":[{"silent":[[113,79],[10,5]],"listening":[[992,366],[131,53]],"plan":[[1403,358],[192,49]],"cancelled":[[0,0],[0,0]]},{"silent":[[3845,59],[525,6]],"listening":[[4494,57],[637,5]],"plan":[[11692,151],[1555,18]],"cancelled":[[61,41],[8,6]]}],"start":"2017-02-03","end":"2017-02-09","effects":[-0.007897841970637759,-0.2816136913418724,-0.11587492592989457]},{"date":"2017-02-11","base":[[1781,682],[11522,151]],"current":[[196,69],[1501,18]],"probes":[{"silent":[[111,74],[10,8]],"listening":[[979,366],[112,43]],"plan":[[1385,359],[158,39]],"cancelled":[[0,0],[0,0]]},{"silent":[[3835,57],[530,10]],"listening":[[4508,60],[586,4]],"plan":[[11522,151],[1501,18]],"cancelled":[[64,43],[5,3]]}],"start":"2017-02-04","end":"2017-02-10","effects":[-0.652432716244557,-0.38516508279718775,-0.09745350572905447]},{"date":"2017-02-12","base":[[1713,656],[11243,155]],"current":[[254,94],[1474,24]],"probes":[{"silent":[[108,72],[15,11]],"listening":[[946,360],[123,40]],"plan":[[1342,358],[197,45]],"cancelled":[[0,0],[0,0]]},{"silent":[[3754,60],[523,9]],"listening":[[4459,62],[562,11]],"plan":[[11243,155],[1474,24]],"cancelled":[[59,40],[7,5]]}],"start":"2017-02-05","end":"2017-02-11","effects":[0.5340537966990302,-0.17974179284757322,0.21474366033387593]},{"date":"2017-02-13","base":[[1702,644],[11009,157]],"current":[[267,101],[1368,16]],"probes":[{"silent":[[109,73],[23,16]],"listening":[[936,344],[136,48]],"plan":[[1336,344],[211,52]],"cancelled":[[0,0],[0,0]]},{"silent":[[3714,59],[496,10]],"listening":[[4416,68],[504,6]],"plan":[[11009,157],[1368,16]],"cancelled":[[58,38],[6,6]]}],"start":"2017-02-06","end":"2017-02-12","effects":[1.074235782814633,-0.0015042136053489735,-0.2183967771957207]},{"date":"2017-02-14","base":[[1712,650],[10422,142]],"current":[[254,87],[1298,21]],"probes":[{"silent":[[113,75],[21,11]],"listening":[[946,349],[135,46]],"plan":[[1344,348],[205,47]],"cancelled":[[0,0],[0,0]]},{"silent":[[3629,56],[468,11]],"listening":[[4135,64],[471,5]],"plan":[[10422,142],[1298,21]],"cancelled":[[53,37],[10,8]]}],"start":"2017-02-07","end":"2017-02-13","effects":[0.7813138751648079,-0.5661238213688827,0.21645893796106996]},{"date":"2017-02-15","base":[[1684,628],[10297,145]],"current":[[240,87],[1500,20]],"probes":[{"silent":[[120,79],[15,10]],"listening":[[922,337],[103,35]],"plan":[[1328,335],[179,41]],"cancelled":[[0,0],[0,0]]},{"silent":[[3586,61],[538,12]],"listening":[[4070,63],[528,5]],"plan":[[10297,145],[1500,20]],"cancelled":[[53,40],[9,8]]}],"start":"2017-02-08","end":"2017-02-14","effects":[-0.09292039084249805,-0.14511417314999756,-0.06442229538350894]},{"date":"2017-02-16","base":[[1697,627],[10314,142]],"current":[[229,81],[1726,23]],"probes":[{"silent":[[119,77],[9,6]],"listening":[[893,322],[120,44]],"plan":[[1329,327],[187,47]],"cancelled":[[0,0],[0,0]]},{"silent":[[3600,66],[612,7]],"listening":[[3992,55],[607,8]],"plan":[[10314,142],[1726,23]],"cancelled":[[53,42],[7,5]]}],"start":"2017-02-09","end":"2017-02-15","effects":[-0.8405893563205449,-0.20368560502433894,-0.038496351652302245]},{"date":"2017-02-17","base":[[1682,607],[10422,140]],"current":[[187,65],[1604,33]],"probes":[{"silent":[[103,67],[16,12]],"listening":[[860,309],[88,29]],"plan":[[1329,320],[140,28]],"cancelled":[[0,0],[0,0]]},{"silent":[[3692,65],[589,15]],"listening":[[3895,44],[574,14]],"plan":[[10422,140],[1604,33]],"cancelled":[[52,41],[10,8]]}],"start":"2017-02-10","end":"2017-02-16","effects":[-1.1651880319227637,-0.1616767814913532,0.6271547259274065]},{"date":"2017-02-18","base":[[1627,584],[10471,155]],"current":[[211,97],[1451,19]],"probes":[{"silent":[[109,74],[17,12]],"listening":[[817,285],[103,46]],"plan":[[1277,299],[157,50]],"cancelled":[[0,0],[0,0]]},{"silent":[[3756,74],[530,7]],"listening":[[3832,53],[514,7]],"plan":[[10471,155],[1451,19]],"cancelled":[[54,43],[3,3]]}],"start":"2017-02-11","end":"2017-02-17","effects":[-0.2977043616857854,1.31730463535485,-0.14850523135617563]},{"date":"2017-02-19","base":[[1642,612],[10421,156]],"current":[[232,93],[1499,9]],"probes":[{"silent":[[116,78],[10,4]],"listening":[[808,288],[117,44]],"plan":[[1276,310],[178,47]],"cancelled":[[0,0],[0,0]]},{"silent":[[3756,71],[554,3]],"listening":[[3760,56],[521,2]],"plan":[[10421,156],[1499,9]],"cancelled":[[52,43],[3,3]]}],"start":"2017-02-12","end":"2017-02-18","effects":[-0.07872754286414001,0.38017369202450046,-0.7754739675850353]},{"date":"2017-02-20","base":[[1620,611],[10446,141]],"current":[[192,72],[1568,30]],"probes":[{"silent":[[111,71],[12,8]],"listening":[[802,292],[92,31]],"plan":[[1257,312],[147,36]],"cancelled":[[0,0],[0,0]]},{"silent":[[3787,65],[571,17]],"listening":[[3719,47],[532,6]],"plan":[[10446,141],[1568,30]],"cancelled":[[48,41],[9,7]]}],"start":"2017-02-13","end":"2017-02-19","effects":[-0.9055517858486616,-0.02628807551731468,0.49490587706749645]},{"date":"2017-02-21","base":[[1545,582],[10646,155]],"current":[[227,70],[1519,22]],"probes":[{"silent":[[100,63],[14,12]],"listening":[[758,275],[107,33]],"plan":[[1193,296],[182,37]],"cancelled":[[0,0],[0,0]]},{"silent":[[3862,72],[547,8]],"listening":[[3747,47],[536,8]],"plan":[[10646,155],[1519,22]],"cancelled":[[51,42],[7,5]]}],"start":"2017-02-14","end":"2017-02-20","effects":[0.10754303304980796,-0.8771538394987748,-0.006645840920982722]},{"date":"2017-02-22","base":[[1518,565],[10867,156]],"current":[[183,59],[1440,21]],"probes":[{"silent":[[93,64],[13,8]],"listening":[[730,262],[90,24]],"plan":[[1170,286],[148,33]],"cancelled":[[0,0],[0,0]]},{"silent":[[3941,69],[503,10]],"listening":[[3812,50],[513,7]],"plan":[[10867,156],[1440,21]],"cancelled":[[48,39],[10,7]]}],"start":"2017-02-15","end":"2017-02-21","effects":[-0.3266243960939239,-0.5859028988739969,0.02011251957652635]},{"date":"2017-02-23","base":[[1461,537],[10807,157]],"current":[[216,85],[1448,17]],"probes":[{"silent":[[91,62],[15,11]],"listening":[[717,251],[97,40]],"plan":[[1139,278],[165,50]],"cancelled":[[0,0],[0,0]]},{"silent":[[3906,67],[544,15]],"listening":[[3797,52],[471,5]],"plan":[[10807,157],[1448,17]],"cancelled":[[49,38],[8,4]]}],"start":"2017-02-16","end":"2017-02-22","effects":[0.39376016504112893,0.32309513148604363,-0.24404140924067294]},{"date":"2017-02-24","base":[[1448,541],[10529,151]],"current":[[204,60],[1376,14]],"probes":[{"silent":[[97,67],[14,4]],"listening":[[694,247],[97,29]],"plan":[[1117,281],[158,30]],"cancelled":[[0,0],[0,0]]},{"silent":[[3838,75],[507,4]],"listening":[[3661,49],[472,7]],"plan":[[10529,151],[1376,14]],"cancelled":[[50,37],[7,3]]}],"start":"2017-02-17","end":"2017-02-23","effects":[0.26422011156340686,-0.9938131617940483,-0.36460331558865544]},{"date":"2017-02-25","base":[[1465,536],[10301,132]],"current":[[214,74],[1542,24]],"probes":[{"silent":[[95,59],[21,10]],"listening":[[703,247],[97,32]],"plan":[[1135,283],[174,50]],"cancelled":[[0,0],[0,0]]},{"silent":[[3756,64],[540,8]],"listening":[[3559,42],[530,11]],"plan":[[10301,132],[1542,24]],"cancelled":[[47,32],[6,5]]}],"start":"2017-02-18","end":"2017-02-24","effects":[-0.09031069675053321,-0.24731437471104714,0.2411151864099838]},{"date":"2017-02-26","base":[[1468,513],[10392,137]],"current":[[246,88],[1474,23]],"probes":[{"silent":[[99,57],[20,13]],"listening":[[697,233],[115,44]],"plan":[[1152,283],[196,57]],"cancelled":[[0,0],[0,0]]},{"silent":[[3766,65],[494,14]],"listening":[[3575,46],[504,6]],"plan":[[10392,137],[1474,23]],"cancelled":[[50,34],[9,4]]}],"start":"2017-02-19","end":"2017-02-25","effects":[0.6528112440118043,0.11030254747959266,0.20976749797093427]},{"date":"2017-02-27","base":[[1482,508],[10367,151]],"current":[[233,81],[1381,15]],"probes":[{"silent":[[109,66],[16,13]],"listening":[[695,233],[114,37]],"plan":[[1170,293],[174,50]],"cancelled":[[0,0],[0,0]]},{"silent":[[3706,76],[509,4]],"listening":[[3558,50],[462,4]],"plan":[[10367,151],[1381,15]],"cancelled":[[56,35],[4,4]]}],"start":"2017-02-20","end":"2017-02-26","effects":[0.6413182440924284,0.06546556833408584,-0.3204791943090068]},{"date":"2017-02-28","base":[[1523,517],[10180,136]],"current":[[231,66],[7592,44]],"probes":[{"silent":[[113,71],[13,6]],"listening":[[717,239],[135,39]],"plan":[[1197,307],[176,43]],"cancelled":[[0,0],[0,0]]},{"silent":[[3644,63],[2643,25]],"listening":[[3488,48],[2544,15]],"plan":[[10180,136],[7592,44]],"cancelled":[[51,32],[9,8]]}],"start":"2017-02-21","end":"2017-02-27","effects":[-3.048564998098252,-0.4290805383950934,-0.6960101475978353]}],"policies":[[9858,4134],[8606,4131],[9858,4180]],"frequency":[[5,0,4916,188,2991],[5,7,4916,187,2990],[5,30,4916,155,2990],[10,0,9858,1349,4134],[10,7,9858,1346,4133],[10,30,9858,987,4132],[15,0,14792,3195,4643],[15,7,14792,3192,4641],[15,30,14792,2476,4640]],"weeksEffects":{"product":[-15.825366890877422,-0.8591430030099987],"group":[-1.5740090502429052,-4.206794472353861,-10.903706371290655]},"matchedEffects":{"product":[-2.1428673970138634,-1.3846949668210762],"group":[0.10217769781026237,-3.219647999316417,-0.4100920623287871]},"run":"T7-a476f2b358","examples":[{"request":{"run":"T7-a476f2b358","scope":"B-weeks","scene":"B","claim":"\u540d\u5355\u4e2d\u771f\u6b63\u6d41\u5931\u7684\u5360\u6bd4\u4e0b\u6ed1\uff0c\u5168\u961f\u5217AP\u4e0b\u964d","parts":["\u540d\u5355\u4e2d\u771f\u6b63\u6d41\u5931\u7684\u5360\u6bd4\u4e0b\u6ed1","\u5168\u961f\u5217AP\u4e0b\u964d"],"metrics":{"precision":"\u540d\u5355\u547d\u4e2d\u7387","recall":"\u6d41\u5931\u8986\u76d6\u7387","risk":"\u603b\u4f53\u6d41\u5931\u7387","lift":"\u98ce\u9669\u96c6\u4e2d\u5ea6 Lift","ap":"\u5168\u961f\u5217 AP","ap0":"\u975e\u81ea\u52a8\u7eed\u8d39\u7ec4 AP","ap1":"\u81ea\u52a8\u7eed\u8d39\u7ec4 AP"},"base":[null,["ap","\u003c"]]},"pairs":[["risk","\u003c"],["ap","\u003c"]],"model":"Qwen/Qwen2.5-7B-Instruct","revision":"a09a35458c702b33eeacc393d103063234e8bc28","review":"\u201c\u540d\u5355\u4e2d\u201d\u9650\u5b9a\u4e3a\u5165\u9009\u4eba\u6b21\uff0c\u6307\u6807\u5e94\u4e3a\u540d\u5355\u547d\u4e2d\u7387\u3002\u603b\u4f53\u6d41\u5931\u7387\u7684\u5206\u6bcd\u662f\u5168\u4f53\u5230\u671f\u4e8b\u4ef6\u3002"},{"request":{"run":"T7-a476f2b358","scope":"A-0-1-0.10-10-0","scene":"A","claim":"\u5708\u9009\u4eba\u6b21\u5c11\u4e86\uff0c\u547d\u4e2d\u6b21\u6570\u4e0d\u964d","parts":["\u5708\u9009\u4eba\u6b21\u5c11\u4e86","\u547d\u4e2d\u6b21\u6570\u4e0d\u964d"],"metrics":{"k":"\u5165\u9009\u4eba\u6b21","h":"\u547d\u4e2d\u6d41\u5931\u4e8b\u4ef6\u6b21\u6570","p":"\u540d\u5355\u547d\u4e2d\u7387","v":"\u6d41\u5931\u8986\u76d6\u7387"},"base":[null,["h",">="]]},"pairs":[["k",">="],["h",">="]],"model":"Qwen/Qwen2.5-7B-Instruct","revision":"a09a35458c702b33eeacc393d103063234e8bc28","review":"\u201c\u5c11\u4e86\u201d\u8981\u6c42\u4e25\u683c\u4e0b\u964d\uff0c\u4e0d\u80fd\u9009\u4e0d\u964d\u3002\u547d\u4e2d\u6b21\u6570\u5e94\u6309\u539f\u53e5\u6838\u5bf9\u3002"},{"request":{"run":"T7-a476f2b358","scope":"C-2017-01-19-0","scene":"C","claim":"\u6574\u4f53\u6d41\u5931\u7387\u4e0b\u964d\uff0c\u6ca1\u5f00\u81ea\u52a8\u6263\u6b3e\u7684\u4eba\u6d41\u5931\u5360\u6bd4\u5374\u5347\u9ad8\u4e86","parts":["\u6574\u4f53\u6d41\u5931\u7387\u4e0b\u964d","\u6ca1\u5f00\u81ea\u52a8\u6263\u6b3e\u7684\u4eba\u6d41\u5931\u5360\u6bd4\u5374\u5347\u9ad8\u4e86"],"metrics":{"all":"\u603b\u4f53\u6d41\u5931\u7387","g0":"\u975e\u81ea\u52a8\u7eed\u8d39\u7ec4\u6d41\u5931\u7387","g1":"\u81ea\u52a8\u7eed\u8d39\u7ec4\u6d41\u5931\u7387","silent":"\u6240\u9009\u7ec4\u6c89\u9ed8\u81f3\u5c11\u4e03\u5929\u7fa4\u4f53\u6d41\u5931\u7387","listening":"\u6240\u9009\u7ec4\u542c\u6b4c\u65f6\u957f\u4e0b\u964d\u7fa4\u4f53\u6d41\u5931\u7387","plan":"\u6240\u9009\u7ec4\u6708\u5957\u9910\u7fa4\u4f53\u6d41\u5931\u7387","cancelled":"\u6240\u9009\u7ec4\u6709\u53d6\u6d88\u6807\u8bb0\u7fa4\u4f53\u6d41\u5931\u7387"},"base":[["all","\u003c"],null]},"pairs":[["all","\u003c"],["g0",">"]],"model":"Qwen/Qwen2.5-7B-Instruct","revision":"a09a35458c702b33eeacc393d103063234e8bc28","review":"\u6574\u4f53\u548c\u975e\u81ea\u52a8\u7eed\u8d39\u7ec4\u662f\u4e24\u4e2a\u5206\u6bcd\u3002\u8bf7\u5206\u522b\u6838\u5bf9\u65b9\u5411\u3002"}]};
+const $=id=>document.getElementById(id)
+const fmt=n=>n.toLocaleString('en-US'), pct=(n,p=2)=>n==null?'无样本':(100*n).toFixed(p)+'%'
+const sign=(n,p=2)=>(n>0?'+':'')+n.toFixed(p), pp=(n,p=2)=>sign(n,p)+' pp'
+const rate=([n,e])=>n?e/n:null, fraction=([n,e])=>`${fmt(e)} / ${fmt(n)}${n?' · '+pct(e/n):' · 无样本'}`
+const sum=rows=>rows.reduce(([n,e],[a,b])=>[n+a,e+b],[0,0])
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const short=s=>s.slice(5).replace('-','/'), groups=['非自动续费','自动续费']
+const btn=(label,action,cls='')=>`<button class="${cls}" data-act="${action}">${label}</button>`
+const tabs=(labels,active,prefix)=>`<div class="tabs">${labels.map((t,i)=>btn(t,prefix+i,i===active?'on':'')).join('')}</div>`
+const table=(head,rows,focus=-1)=>`<div class="scroll"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((row,i)=>`<tr class="${i===focus?'active':''}">${row.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+const bar=(labels,effects)=>effects.map((n,i)=>`<div class="bar"><span>${labels[i]}</span><div class="track"><span class="${n>0?'positive':''}" style="width:${100*Math.abs(n)/Math.max(.000001,...effects.map(Math.abs))}%"></span></div><b>${pp(n,3)}</b></div>`).join('')
+const screens=['增长概览','异动诊断','策略评估','分析报告']
+const state={page:0,scene:'B',window:'weeks',chart:0,day:4,group:0,policy:1,limit:'0.10',goal:0,pct:10,gap:0}
+const log=[], notes=new Map(), selections=new Map()
+const active=()=>state.page===2?'A':state.scene
+const ref=()=>active()==='A'?`A-${state.goal}-${state.policy}-${state.goal?'equal':state.limit}-${state.pct}-${state.gap}`:
+    active()==='B'?`B-${state.window}`:`C-${db.cases[state.day].date}-${state.group}`
+const header=(title,desc,tools='')=>`<div class="spread"><div><h1>${title}</h1><p class="caption">${desc}</p></div>${tools}</div>`
+const scope=()=>active()==='A'?'2017/01/08 – 02/28 · 52 天每日预算 · 5,545 次流失':active()==='B'?
+    db[state.window].map(w=>short(w.start)+'–'+short(w.end)).join(' 对比 ')+' · 每日固定前 10%':
+    db.cases[state.day].date+' 对比此前七个自然日合并 · '+groups[state.group]+'（补查）'
+const timeline=db.daily.slice(-14)
+function spark(points){
+    const low=Math.min(...points),span=Math.max(...points)-low||1
+    const line=points.map((v,i)=>`${i*7},${28-24*(v-low)/span}`).join(' ')
+    return `<svg viewBox="-1 0 94 34" aria-hidden="true"><polygon points="0,34 ${line} 91,34" fill="#e7f6f3"/><polyline points="${line}" fill="none" stroke="#0b998a" stroke-width="2" stroke-linejoin="round"/></svg>`
+}
+function chart(){
+    const mode=state.chart
+    const sets=[['名单命中率','流失覆盖率'],['总体流失率'],['到期人次']][mode]
+    const scale=[1,.1,8000][mode],x=i=>56+i*49
+    const data=timeline.map(([d,n,e,k,h])=>[[h/k,h/e],[e/n],[n]][mode])
+    const y=v=>192-160*v/scale
+    return `<div class="spread"><h2>每日表现</h2>${tabs(['名单','流失率','到期量'],mode,'plot')}</div>
+    <p class="caption">${sets.map((t,i)=>`<span class="legend ${i?'alt':''}"></span>${t}`).join('')}<span style="float:right">浅色区域为后一周</span></p>
+    <div class="plot"><svg viewBox="0 0 725 226" role="img" aria-label="2 月 15 至 28 日 ${sets.join('、')} 趋势">
+    <rect x="375" y="23" width="339" height="169" fill="#f0f7f8"/>
+    ${[0,1,2,3,4].map(i=>`<path d="M47 ${192-i*40}h667" stroke="#dce6ea" stroke-dasharray="4 3"/><text x="43" y="${196-i*40}" text-anchor="end">${mode===2?i*2000:pct(i*scale/4,mode===1?1:0)}</text>`).join('')}
+    ${timeline.map(([day],i)=>`<text x="${x(i)}" y="215" text-anchor="middle">${short(day)}</text>`).join('')}
+    ${sets.map((s,j)=>`<g stroke="${j?'#597ce1':'#009587'}"><polyline points="${data.map((r,i)=>x(i)+','+y(r[j])).join(' ')}" stroke-width="3" fill="none" stroke-linejoin="round"/>
+    ${data.map((r,i)=>`<circle cx="${x(i)}" cy="${y(r[j])}" r="4" fill="white" stroke-width="2"><title>${timeline[i][0]} ${s} ${mode===2?fmt(r[j]):pct(r[j])}</title></circle>`).join('')}</g>`).join('')}</svg></div>`
+}
+function overview(){
+    const [a,b]=db.weeks, last=timeline.at(-1)
+    const tasks=[['02/22 – 02/28','名单命中率下降，模型失效了吗？','区分整体风险、名单构成和排序变化。','B','warn'],
+        ['01/19 · 对比前七日','总体改善，哪些会员风险反而升高？','检查续费分组和听歌行为。','C','blue'],
+        ['52 天回放','减少 1,252 个名额，要付出多少代价？','比较命中损失和预算约束。','A','']]
+    return header('会员增长概览','2017 年 2 月 22–28 日　对比 2 月 15–21 日　·　每日按 CatBoost 风险选前 10%',`<span class="tag">历史回放　/　标签已成熟</span>`)+
+    `<div class="cards">${[['到期人次','n',r=>r[1]],['总体流失率','rate',r=>r[2]/r[1]],['名单命中率','precision',r=>r[4]/r[3]],['流失覆盖率','recall',r=>r[4]/r[2]]].map(([label,k,fn],i)=>
+        `<div class="stat box"><span class="muted">${label}</span><b>${i?pct(b[k]):fmt(b.n)}</b>${spark(timeline.map(fn))}<small>较前周　${i?pp((b[k]-a[k])*100):'+'+pct(b.n/a.n-1)}</small></div>`).join('')}</div>
+    <div class="columns"><section class="box"><div id="chart">${chart()}</div>
+    <div class="note"><b>2 月 28 日有 ${fmt(last[1])} 次到期</b>，占当周 ${pct(last[1]/b.n)}，当天名单命中率只有 ${pct(last[4]/last[3])}。 ${btn('比较同星期的六天 →','six','text')}</div>
+    <details><summary>查看每日分子与分母</summary>${table(['到期日','到期','流失','入选','命中'],timeline.map(([d,...v])=>[short(d),...v.map(fmt)]))}</details></section>
+    <section class="box"><h2>待调查的问题</h2>${tasks.map(([d,t,s,k,c])=>`<button class="task" data-act="${k}"><i>↗</i><span class="tag ${c}">${d}</span><b>${t}</b><small>${s}</small></button>`).join('')}</section></div>
+    <section class="box section"><div class="spread"><h2>续费群体表现</h2>${btn('查看名单分解 →','B','text')}</div>
+    ${table(['全体到期会员','到期人次','流失率','前周流失率','名单入选','名单命中率','组内 AP'],groups.map((g,i)=>[g,fmt(b.population[i][0]),pct(rate(b.population[i])),pct(rate(a.population[i])),fmt(b.selected[i][0]),pct(rate(b.selected[i])),b.segment_ap[i].toFixed(4)]))}
+    <p class="caption">按到期事件计数，同一会员可多次到期。组内 AP 使用该组全体到期事件。pp 表示百分点。</p></section>`
+}
+
+const dimensions={silent:'沉默至少 7 天',listening:'近七天听歌时长下降',plan:'28–31 天套餐',cancelled:'取消标记为 1'}
+function listView(){
+    const [a,b]=db[state.window],effects=db[state.window+'Effects']
+    const rows=[['总体流失率','rate','population'],['名单命中率','precision','selected'],['流失覆盖率','recall'],['风险集中度 Lift','lift'],['全队列 AP','ap']]
+    function field(w,k,source){
+        if(source)return fraction(sum(w[source]))
+        if(k==='recall')return fraction([w.e,w.h])
+        return k==='lift'?w.lift.toFixed(2)+' 倍':w.ap.toFixed(4)
+    }
+    return `<section class="box"><div class="spread"><h2>先核对名单与总体</h2>${tabs(['完整两周','各取前六天'],state.window==='weeks'?0:1,'win')}</div>
+    <p class="caption">${scope()}</p>
+    ${table(['指标','前期','后期','变化'],rows.map(([label,k,s])=>[label,field(a,k,s),field(b,k,s),k==='ap'||k==='lift'?sign(b[k]-a[k],k==='ap'?4:2):pp(100*(b[k]-a[k]))]),1)}
+    <div class="note">两周各去掉最后一个星期二（2 月 21 日、28 日），命中率降幅从 16.68 缩小至 3.53 个百分点，AP 仍然下降。这是事后敏感性检查，不能据此确认月末效应。</div></section>
+    <section class="box"><h2>命中率下降了多少，变化集中在哪？</h2>
+    <p class="caption">视角一　/　命中率 = 总体流失率 × Lift</p>
+    ${bar(['总体风险变化','Lift 变化'],effects.product)}
+    <p class="caption">视角二　/　按入选名单中的续费状态拆解</p>
+    ${bar(['名单结构','非自动组内','自动组内'],effects.group)}
+    <p class="small">两种分解各自还原同一变化，不能跨视角相加。条长仅在各自视角内可比。</p>
+    <details><summary>核对分解公式及使用边界</summary><p>对两因子乘积，用一个因子的两期均值乘另一个因子的变化。名单分组用占比 × 组内命中率分组求和。Lift 来自同一组计数，贡献是恒等式拆分，不能解释因果。用未舍入数值计算。</p></details></section>
+    <section class="box"><h2>名单变化与组内排序</h2>
+    ${table(['群体','前期命中 / 入选','后期命中 / 入选','全组 AP 变化'],groups.map((t,i)=>[t,fraction(a.selected[i]),fraction(b.selected[i]),`${a.segment_ap[i].toFixed(4)} → ${b.segment_ap[i].toFixed(4)}`]))}
+    <p class="caption">AP 在各组全部到期事件上计算，受流失比例影响。名单行为分桶缺少入选标记，不能用全体分桶替代。</p></section>`
+}
+function groupView(){
+    const c=db.cases[state.day],g=state.group
+    return `<section class="box"><div class="spread"><h2>总体变化与续费群体</h2>
+    <label>到期日 <select id="date">${db.cases.map((v,i)=>`<option value="${i}" ${i===state.day?'selected':''}>${v.date}</option>`).join('')}</select></label></div>
+    <p class="caption">基线：${c.start} 至 ${c.end} 合并计数。选择任一成熟到期日查看当日流失率。</p>
+    ${table(['到期群体','基期流失 / 到期','当日流失 / 到期','变化'],[...groups,'总体'].map((t,i)=>{
+        const [a,b]=[c.base,c.current].map(v=>i===2?sum(v):v[i])
+        return [t,fraction(a),fraction(b),pp(100*(rate(b)-rate(a)),3)]
+    }),g)}
+    <h3 class="section">流失率贡献分解</h3>${bar(['会员结构','非自动组内','自动组内'],c.effects)}
+    <div class="note">结构贡献 ${pp(c.effects[0],3)}，组内合计 ${pp(c.effects[1]+c.effects[2],3)}。${c.effects[0]*(c.effects[1]+c.effects[2])<0?'两个方向互相抵消，需分别查看。':'分别检查占比和组内流失率变化。'}</div></section>
+    <section class="box"><div class="spread"><h2>到期前 7 天的行为快照</h2>${tabs(groups,g,'group')}</div>
+    ${table(['独立切面','基期流失 / 到期','当日流失 / 到期','核验'],Object.entries(dimensions).map(([k,l])=>{
+        const [a,b]=c.probes[g][k]
+        return [l,fraction(a),fraction(b),btn('比较','probe:'+k,'text')]
+    }))}
+    <p class="caption">听歌下降比较最近七天与此前七天。每个切面与该组单独对账，成员可能重叠，不可相加。无样本不等于零流失；小分母波动较大。</p></section>`
+}
+function diagnosis(){
+    const isList=state.scene==='B'
+    return header(isList?'名单命中率下降，模型失效了吗？':'总体变化掩盖了群体风险吗？','T−7 模拟选取　/　到期后 30 天确认标签',
+        tabs(['名单表现','群体异动'],isList?0:1,'scene'))+
+        `<div class="columns"><div class="stack">${isList?listView():groupView()}</div>${assistant()}</div>`
+}
+
+// Available checks depend on the active population. Never reuse a cohort across scopes.
+function registry(){
+    const s=active(), tools={}
+    const put=(id,label,method,a,b,unit='rate')=>{tools[id]={label,method,a,b,unit}}
+    if(s==='B'){
+        const [a,b]=db[state.window]
+        put('risk','总体流失率','队列对照 · 全部到期',a.rate,b.rate)
+        put('precision','名单命中率','名单命中 / 入选',a.precision,b.precision)
+        put('recall','流失覆盖率','命中 / 全部流失',a.recall,b.recall)
+        put('lift','Lift','命中率 / 总体流失率',a.lift,b.lift,'number')
+        put('ap','全队列 AP','全部到期事件风险排序',a.ap,b.ap,'number')
+        groups.forEach((label,i)=>put('ap'+i,label+'组 AP','仅该组全体到期事件',a.segment_ap[i],b.segment_ap[i],'number'))
+        put('train','重训后表现','缺同一未训练队列、同一预算的新旧模型结果',null,null)
+    }else if(s==='C'){
+        const c=db.cases[state.day]
+        put('all','总体流失率','当日对比前七日合并',rate(sum(c.base)),rate(sum(c.current)))
+        groups.forEach((label,i)=>put('g'+i,label+'组流失率','分组流失 / 分组到期',rate(c.base[i]),rate(c.current[i])))
+        for(const [k,l] of Object.entries(dimensions)){
+            const [a,b]=c.probes[state.group][k]
+            put(k,groups[state.group]+' · '+l+'流失率','行为分桶 · '+fraction(a)+' → '+fraction(b),rate(a),rate(b))
+        }
+    }else{
+        const [[k,h],[m,j]]= [db.policies[0], db.policies[state.policy]]
+        put('k','入选人次','每日入选人次求和',k,m,'count')
+        put('h','命中次数','成熟标签回接',h,j,'count')
+        put('v','流失覆盖率','分母为 5,545 次流失',h/5545,j/5545)
+        put('p','名单命中率','命中 / 入选',h/k,j/m)
+        put('effect','实际续费增量','缺少真实触达、随机分流与续费结果',null,null)
+    }
+    return tools
+}
+const ops={'<':'下降','<=':'不升','>':'上升','>=':'不降','=':'不变'}
+function check(key,op,origin='预置条件'){
+    const tool=registry()[key]
+    if(!tool||!Object.hasOwn(ops,op))throw Error('当前范围不支持此检查')
+    const {label,method,a,b,unit}=tool
+    const present=Number.isFinite(a)&&Number.isFinite(b)
+    const pass={'<':b<a,'<=':b<=a,'>':b>a,'>=':b>=a,'=':b===a}[op]
+    const show=v=>unit==='rate'?pct(v):unit==='count'?fmt(v):v.toFixed(4)
+    return {key,op,origin,title:label+ops[op],status:present?(pass?'支持':'反驳'):'证据不足',
+        proof:method+(present?`：${show(a)} → ${show(b)}`:method.startsWith('缺')?'':' · 缺少有效分母')}
+}
+function defaults(){
+    if(active()==='B')return [['risk','<'],['ap','<'],['ap0','<'],['train','>']]
+    if(active()==='A')return [['k','<'],['h','>='],['effect','>']]
+    return [['all','<'],['g'+state.group,'<']]
+}
+function checks(){
+    if(!selections.has(ref()))selections.set(ref(),defaults())
+    return selections.get(ref()).map(pair=>check(...pair))
+}
+
+const names=['固定配额','动态结转','结余释放']
+function policyResult(){
+    const [[k,h],[m,j]]=[db.policies[0],db.policies[state.policy]]
+    const cost=100*(h-j)/5545, limit=Number(state.limit)
+    const valid=state.limit.trim()!==''&&Number.isFinite(limit)&&limit>=0&&limit<=100
+    const saving=state.goal===0,qualified=saving?m<k&&cost<=limit:m===k&&j>h
+    return {valid:!saving||valid,goal:saving?`少用名额，覆盖损失 ≤ ${state.limit} pp`:'同名额，多命中',
+        verdict: saving&&!valid?'请填写 0–100 的百分点上限':qualified?'满足约束':'不满足约束',
+        original:m<k&&j>=h?'支持':'反驳',
+        delta:`入选 ${sign(m-k,0)} 人次，命中 ${sign(j-h,0)} 次，覆盖率 ${pp(-cost,6)}`}
+}
+function frequencyResult(){
+    const [,gap,k,repeat,h]=db.frequency.find(([p,g])=>p===state.pct&&g===state.gap)
+    return `固定比例 ${state.pct}% · ${gap?gap+' 日间隔':'无频控'}：入选 ${fmt(k)} 人次，重复 ${fmt(repeat)} 人次，命中 ${fmt(h)} 次，覆盖 ${pct(h/5545)}。`
+}
+function strategy(){
+    const p=policyResult()
+    const options=(xs,v)=>xs.map(x=>`<option ${x===v?'selected':''} value="${x}">${x}</option>`).join('')
+    return header('预算有限，名额需要每天用完吗？',scope(),'到期前 7 天评分')+
+    `<div class="columns"><div class="stack"><section class="box"><h2>相同队列的四种选择</h2>
+    ${table(['策略','计划入选','命中流失','覆盖率','命中率'],[[9858,3464],...db.policies].map(([k,h],i)=>[
+        i?names[i-1]:'业务规则',fmt(k),fmt(h),pct(h/5545),pct(h/k)]),state.policy+1)}
+    <p class="caption">规则来自同预算历史基准。固定配额按日取前 10%；结转参考本月此前最多七日风险分 P90，释放方案额外按剩余天数安排最低用量。</p></section>
+    <section class="box"><h2>以固定配额为对照</h2>
+    <div class="row section">候选方案 ${tabs(names.slice(1),state.policy-1,'policy')}</div>
+    <div class="row section">运营目标 ${tabs(['少用名额','同名额多命中'],state.goal,'goal')}</div>
+    ${state.goal?'':`<div class="row section"><label>覆盖损失上限 <input id="limit" type="number" min="0" max="100" step="any" value="${esc(state.limit)}"> pp</label>${btn('0.05','eps0')}${btn('0.10','eps1')}</div>`}
+    <div class="check">原判断：少用名额且命中次数不减　<span class="state bad">${p.original}</span></div>
+    <div class="note" id="constraint"><b>当前目标：${p.verdict}</b><br>${p.delta}</div>
+    <p class="caption">按未舍入的比例判断。上限是分析师设定的取舍，不修改原判断。</p></section>
+    <section class="box"><h2>独立补查 · 预算和重复触达</h2>
+    <div class="row section"><label>每日预算 <select id="pct">${options([5,10,15],state.pct)}</select> %</label>
+    <label>间隔 <select id="gap">${options([0,7,30],state.gap)}</select> 天</label></div>
+    <div class="note gray">${frequencyResult()}</div>
+    <p class="caption">固定比例单独回放。重复人次 = 入选人次 − 不同会员数。不能把这个结果叠加到上面的结转或释放方案。</p>
+    <details><summary>成本与上线验证建议</summary>相同每日 10% 下，风险 × 价值及风险 × 价值 ÷ 成本排序的覆盖率均为 69.88%，低于纯风险排序。价值和成本为代理字段。实际评估需按会员随机分组，统一触达频控和观测窗口，比较续费率差、触达成本及退订率；离线命中不代表挽回。</details></section></div>${assistant()}</div>`
+}
+
+function summary(){
+    if(active()==='A'){
+        const p=policyResult()
+        return [`${names[state.policy]}对比固定配额：${p.delta}。`,`原判断「少用名额且命中次数不减」：${p.original}。`,
+            `运营目标「${p.goal}」：${p.verdict}。`,frequencyResult(),'下一步：用未参与设计的月份回放，再按会员随机对照验证增量。']
+    }
+    if(active()==='B'){
+        const [a,b]=db[state.window],v=db[state.window+'Effects']
+        return [`名单命中率 ${fraction(sum(a.selected))} → ${fraction(sum(b.selected))}，覆盖率 ${pct(a.recall)} → ${pct(b.recall)}。`,
+            `总体流失率 ${pct(a.rate)} → ${pct(b.rate)}，Lift ${a.lift.toFixed(2)} → ${b.lift.toFixed(2)}。对应命中率变化项分别为 ${pp(v.product[0],3)}、${pp(v.product[1],3)}。`,
+            `按名单分解：结构、非自动组内、自动组内分别为 ${v.group.map(x=>pp(x,3)).join('、')}。两种视角不可相加。`,
+            `全队列 AP ${a.ap.toFixed(4)} → ${b.ap.toFixed(4)}。${state.window==='matched'?'两周各剔除最后一个星期二，仅作敏感性检查。':''}`,
+            '下一步：用同一未训练队列、同一预算对比新旧模型。现有证据不足以判定重训收益。']
+    }
+    const c=db.cases[state.day],g=state.group
+    return [`总体流失率 ${fraction(sum(c.base))} → ${fraction(sum(c.current))}。`,
+        `结构贡献 ${pp(c.effects[0],3)}，组内合计 ${pp(c.effects[1]+c.effects[2],3)}。`,
+        `${groups[g]}组流失率 ${fraction(c.base[g])} → ${fraction(c.current[g])}。`,
+        '下一步：核查该组到期构成及行为切面。分桶可重叠，贡献不证明因果。']
+}
+function saveReport(){
+    if(active()==='A'&&!policyResult().valid)return notify('请先修正损失上限')
+    const key=ref(),r={key,run:db.run,scene:active(),scope:scope(),facts:summary(),review:inquiry().confirmed,checks:checks(),note:notes.get(key)||'',
+        title:{B:'名单质量与模型复核',A:'预算策略比较',C:'流失率异动诊断'}[active()]}
+    log.unshift(r)
+    notify('已保存第 '+log.length+' 份快照 · 在分析报告中查看')
+    $('nav').innerHTML=nav()
+}
+function markdown(r){
+    const memo=r.note.replace(/[<>]/g,c=>c==='<'?'&lt;':'&gt;').replace(/\n/g,'\n    ')
+    return `## ${r.title}\n\n${r.scope} · ${r.run} / ${r.key}\n\n${r.review?'### 业务判断核验\n\n    '+caseReport(r).replace(/[<>]/g,c=>c==='<'?'&lt;':'&gt;').replace(/\n/g,'\n    ')+'\n\n':''}${r.facts.map(t=>'- '+t).join('\n')}\n\n### 独立背景检查\n\n`+
+        r.checks.map(v=>`- ${v.title}：${v.status}。${v.proof}（${v.origin}） [${r.key}/${v.key}]`).join('\n')+
+        (memo?`\n\n### 分析师批注（未核验）\n\n    ${memo}`:'')
+}
+function reports(){
+    return header('分析报告','按保存时的范围保留快照，切换日期不会改写旧结论。刷新前请导出。',log.length?btn('导出 Markdown','export','primary'):'')+
+    `<div class="columns"><div class="stack">${log.length?log.map((r,i)=>`<article class="box">
+    <div class="spread"><h2>${r.title}</h2>${btn('移除此快照','remove:'+i,'text')}</div>
+    <p class="caption">${r.scope} · ${esc(r.key)}</p>
+    ${r.review?`<blockquote>业务判断核验<pre>${esc(caseReport(r))}</pre></blockquote>`:''}
+    <h3>独立背景检查</h3><ul>${r.facts.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+    ${r.checks.map(t=>`<p><b>${t.title} · ${t.status}</b>　${t.proof} <small>（${t.origin}）</small></p>`).join('')}
+    ${r.note?`<blockquote>分析师批注（未核验）<pre>${esc(r.note)}</pre></blockquote>`:''}</article>`).join(''):
+        `<div class="box"><h2>还没有专题快照</h2><p class="caption">从异动诊断或策略评估选择证据，点击「加入报告」。</p><br>${btn('调查名单表现 →','B','primary')}</div>`}</div>
+    <aside><section class="box"><h2>生成运营日报</h2><p class="caption">选择成熟到期日，按统计模板生成七日对照，包含两组证据与排查提示。</p>
+    <select class="section" id="daily">${db.cases.map((v,i)=>`<option value="${i}" ${i===state.day?'selected':''}>${v.date}</option>`).join('')}</select>
+    ${btn('预览日报','daily','text')}</section></aside></div>`
+}
+const disclaimer=`T−7 评分，T+30 观察，标签截止 ${db.through}。pp 表示百分点。各窗口分别解释，计划入选不是实际触达，历史命中不等于挽回。`
+function dailyText(){
+    const c=db.cases[Number($('daily').value)],m=c.effects[0],w=c.effects[1]+c.effects[2]
+    const focus=Math.abs(c.effects[1])>=Math.abs(c.effects[2])?0:1
+    return `# 会员流失日报 · ${c.date}\n\n基期 ${c.start} 至 ${c.end} 合并 · ${db.run}\n\n`+
+        `总体流失率 ${fraction(sum(c.base))} → ${fraction(sum(c.current))}。\n结构贡献 ${pp(m,3)}，组内贡献 ${pp(w,3)}。\n\n`+
+        groups.map((t,i)=>`- ${t}：${fraction(c.base[i])} → ${fraction(c.current[i])}`).join('\n')+
+        `\n\n建议：${Math.abs(m)>Math.abs(w)?'先检查两组到期占比变化。':''}复查${groups[focus]}组，组内贡献绝对值较大。该线索不证明业务原因。\n\n${disclaimer}`
+}
+function download(text,file){
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}))
+    a.download='kkbox-'+file+'.md';a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+
+// Shared by the offline desk and the locked replay. No scores or labels at planning time.
+const Planner=(()=>{
+    const labels={A:{k:'入选人次',h:'命中流失事件次数',p:'名单命中率',v:'流失覆盖率'},
+        B:{precision:'名单命中率',recall:'流失覆盖率',risk:'总体流失率',lift:'风险集中度 Lift',ap:'全队列 AP',ap0:'非自动续费组 AP',ap1:'自动续费组 AP'},
+        C:{all:'总体流失率',g0:'非自动续费组流失率',g1:'自动续费组流失率',silent:'所选组沉默至少七天群体流失率',listening:'所选组听歌时长下降群体流失率',plan:'所选组月套餐群体流失率',cancelled:'所选组有取消标记群体流失率'}}
+    const directions={'<':'下降|减少|降低|下滑|缩小|变少|回落|更低','>':'提高|上升|增加|增多|增长|提升|扩大|变多|更高',
+        '=':'持平|相同|不变|一致|一样','>=':'没有减少|未减少|未降|不减少|不下降|没有下降|未下滑|不减|不降','<=':'没有增加|未增加|不增加|没有上升|不升|未升|不上升'}
+    const common={p:'名单命中率|命中率',v:'流失覆盖率|覆盖率',g:'总体流失率|整体流失率|全体流失率|全体到期事件流失率'}
+    const names={A:{k:'入选人次|入选量|名单规模|计划触达量|入选人数|名单人数|入选数',h:'命中次数|命中数|命中事件数|命中流失事件数|识别出的流失次数',p:common.p,v:common.v},
+        B:{precision:common.p,recall:common.v,risk:common.g,lift:'Lift|风险集中度',ap:'全队列AP|AP|平均精确率',ap0:'非自动续费组AP|非自动组AP',ap1:'自动续费组AP|自动组AP'},
+        C:{all:common.g,g0:'非自动续费组流失率|非自动组流失率|手动续费组流失率|非自动续费会员流失率',g1:'自动续费组流失率|自动组流失率|自动续费会员流失率',silent:'沉默组流失率',listening:'听歌时长下降组流失率',plan:'月套餐组流失率',cancelled:'取消标记组流失率'}}
+    function parse(scene,text){
+        const t=text.replace(/\s/g,'')
+        if(/导致|造成|因果|因为|归因于|未来|下个月|挽回|实际续费增量|一定能|保证|重训后/.test(t))return ['X','']
+        for(const [k,metric] of Object.entries(names[scene]))for(const [op,d] of Object.entries(directions)){
+            if(new RegExp(`^(?:${metric})(?:也|却|仍|反而|有所|则)?(?:${d})了?$`,'i').test(t))return [k,op]
+        }
+        return null
+    }
+    function request(run,scope,scene,claim){
+        claim=claim.trim()
+        const parts=claim.replace(/[。？！?!]+$/,'').split(/[，,；;]?\s*(?:同时|并且|而且|且|但是|但|以及)|[，,；;]/).map(s=>s.trim())
+        if(!claim||claim.length>160||parts.length>3||parts.some(s=>!s)||/[\r\n]|或者|或是|还是|[0-9%]|百分点|昨天|去年|上月|跨月|为什么|怎么办|是否需要|一定要/.test(claim))throw Error('限当前范围内 1–3 项方向判断。请拆开复杂问题，阈值请在策略页单独设置。')
+        return {run,scope,scene,claim,parts,metrics:labels[scene],base:parts.map(p=>parse(scene,p))}
+    }
+    function resolve(q,answer,mode='hybrid'){
+        if(answer&&(!Array.isArray(answer)||answer.length!==q.parts.length))throw Error('候选与原句长度不符')
+        const pairs=q.base.map((v,i)=>mode==='rule'?v:mode==='plan'?answer?.[i]:v??answer?.[i])
+        const seen=new Set()
+        for(const row of pairs){
+            if(!Array.isArray(row)||row.length!==2)return null
+            const [k,op]=row
+            if(typeof k!=='string'||typeof op!=='string'||seen.has(k)||(k==='X'?op!=='':!Object.hasOwn(q.metrics,k)||!Object.hasOwn(directions,op)))return null
+            seen.add(k)
+        }
+        return pairs
+    }
+    function judge(pairs,facts){
+        if(!pairs)return '!'
+        const verdicts=pairs.map(([k,op])=>{
+            const [a,b]=facts[k]||[]
+            if(k==='X'||!Number.isFinite(a)||!Number.isFinite(b))return 'U'
+            return ({'<':b<a,'>':b>a,'=':b===a,'>=':b>=a,'<=':b<=a})[op]?'S':'R'
+        })
+        return verdicts.includes('R')?'R':verdicts.includes('U')?'U':'S'
+    }
+    return {request,resolve,judge}
+})()
+if(typeof module!=='undefined')module.exports=Planner
+
+
+// A review is separate from the general checklist; a counterexample refutes a conjunction.
+const inquiries=new Map()
+const candidateModel='Qwen/Qwen2.5-7B-Instruct', candidateRevision='a09a35458c702b33eeacc393d103063234e8bc28'
+const phrase=()=>({A:'入选人次下降，命中次数不降',B:'总体流失率下降，名单命中率下降',C:'总体流失率下降，非自动续费组流失率上升'})[active()]
+const inquiry=()=>inquiries.get(ref())||{}
+function makeRequest(text){return Planner.request(db.run,ref(),active(),text)}
+function reviewBox(){
+    const {text,q,pairs,from,confirmed,hint}=inquiry(), demo=db.examples.find(e=>e.request.scope===ref())
+    const title=active()==='A'?names[state.policy]+' 对比固定配额（不含下方独立频控）':scope()
+    return `<div class="review"><b>核验一句业务判断</b><p class="small">${esc(title)}。限当前范围，逗号连接 1–3 项，全部成立才支持。</p>
+    <textarea aria-label="待核验判断" id="claim" maxlength="160" rows="2">${esc(text??phrase())}</textarea>
+    <div class="row">${btn('拆解判断','parse','primary')}${demo?btn('试用 Qwen 样例','sample','text'):''}</div>
+    <div id="reviewPlan" aria-live="polite">
+    ${hint?`<div class="note gray"><b>样例复核提示</b>　${esc(hint)}</div>`:''}
+    ${q?`<p class="caption">${esc(from)} · 请核对指标和方向</p>`+q.parts.map((s,i)=>{
+        const p=pairs[i],key=p?.[0],op=p?.[1]
+        return `<div class="part"><small>${esc(s)} · ${inquiry().original&&JSON.stringify(inquiry().original[i])!==JSON.stringify(p)?'人工修订':q.base[i]?'规则':p?'模型候选':'待补充'}</small><div class="row">
+        <select aria-label="第${i+1}项指标" id="term${i}"><option value="">选择指标</option>${Object.keys(q.metrics).map(k=>`<option value="${k}" ${key===k?'selected':''}>${esc(registry()[k].label)}</option>`).join('')}<option value="X" ${key==='X'?'selected':''}>缺少外部证据</option></select>
+        <select aria-label="第${i+1}项方向" id="dir${i}" ${key==='X'?'disabled':''}><option value="">方向</option>${Object.entries(ops).map(([k,v])=>`<option value="${esc(k)}" ${op===k?'selected':''}>${v}</option>`).join('')}</select></div></div>`
+    }).join('')+`<div class="section">${btn('确认条件并核验','verify','primary')}</div>
+    ${q.base.includes(null)?`<details><summary>用离线模型补充缺项</summary><p class="small">仅导出判断原文、范围键与指标词表，不含会员数据。用 qwen_batch.py 生成候选，再在这里导入；也可以直接手选。</p>
+    ${btn('下载请求 JSON','request','text')}<label class="small">导入候选 JSON<input type="file" id="candidate" accept=".json,application/json"></label></details>`:''}`:''}
+    ${confirmed?`<div class="note gray verdict"><b>合并判断 · ${confirmed.verdict}</b>${confirmed.items.map(v=>`<p>${esc(v.title)}：${v.status}<br><small>${esc(v.proof)} · ${esc(v.origin)}</small></p>`).join('')}<small>点击下方「加入报告」保留原句与证据。</small></div>`:''}</div></div>`
+}
+function updateReview(data){
+    inquiries.set(ref(),data)
+    document.querySelector('.review').outerHTML=reviewBox()
+}
+function planQuestion(text,response,source){
+    const q=makeRequest(text)
+    let pairs=q.base,from=q.base.includes(null)?'规则未完全覆盖 · 手选或导入候选':'本地规则'
+    if(response){
+        const r=response.request
+        if(response.model!==candidateModel||response.revision!==candidateRevision||!r||
+           Object.keys(q).some(k=>JSON.stringify(r[k])!==JSON.stringify(q[k])))throw Error('原句、窗口、指标或版本不符，请重新导出请求。')
+        if(!Array.isArray(response.pairs)||response.pairs.length!==q.parts.length)throw Error('候选数量不符')
+        pairs=q.base.map((p,i)=>{
+            const v=response.pairs[i]
+            if(p&&JSON.stringify(p)!==JSON.stringify(v))throw Error('候选试图改写已识别条件')
+            if(Array.isArray(v)&&v.length===2&&(v[0]==='?'||v[1]==='?'))return null
+            if(!Planner.resolve({...q,parts:[q.parts[i]],base:[null]},[v]))throw Error('候选指标或方向无效')
+            return v
+        })
+        from=source
+    }
+    updateReview({text:q.claim,q,pairs,from,hint:db.examples.includes(response)?response.review:''})
+}
+function verifyQuestion(){
+    const {q,pairs,from}=inquiry()
+    const selected=q.parts.map((_,i)=>{
+        const key=$('term'+i).value
+        return [key,key==='X'?'':$('dir'+i).value]
+    })
+    if(!Planner.resolve(q,selected,'plan'))throw Error('请逐项选定不同指标和方向。外部因素请选择缺少外部证据。')
+    const facts=Object.fromEntries(Object.entries(registry()).map(([k,t])=>[k,[t.a,t.b]]))
+    const verdict={R:'反驳',U:'证据不足',S:'支持'}[Planner.judge(selected,facts)]
+    const items=selected.map(([k,o],i)=>{
+        const origin=JSON.stringify((inquiry().original||pairs)[i])!==JSON.stringify([k,o])?'分析师修订':q.base[i]?'词典规则':from
+        const v=k==='X'?{key:k,title:'外部主张',status:'证据不足',proof:'缺干预、外部事件或未来对照',origin}:check(k,o,origin)
+        const old=(inquiry().original||pairs)[i]
+        if(origin==='分析师修订'&&old)v.origin+='（原'+(q.base[i]?'规则':from)+'：'+(old[0]==='X'?'缺证':check(...old).title)+'）'
+        return v
+    })
+    updateReview({...inquiry(),pairs:selected,from,original:inquiry().original||pairs,confirmed:{claim:q.claim,verdict,items}})
+}
+function requestFile(){
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(inquiry().q)],{type:'application/json'}))
+    a.download='request.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+document.addEventListener('input',e=>{
+    if(e.target.id==='claim'){
+        inquiries.set(ref(),{text:e.target.value})
+        $('reviewPlan').replaceChildren()
+    }
+})
+document.addEventListener('change',async e=>{
+    const el=e.target
+    if(el.id==='candidate'){
+        const old=inquiry(),file=el.files[0]
+        if(!file)return
+        try{
+            if(file.size>32768)throw Error('仅接受小于 32 KB 的单题候选')
+            const candidate=JSON.parse(await file.text())
+            if(old!==inquiry()||!el.isConnected)return
+            if(!candidate||typeof candidate!=='object')throw Error('候选格式错误')
+            planQuestion(old.text,candidate,'导入候选 · 自报 Qwen2.5-7B')
+        }catch(err){el.value='';notify(err instanceof SyntaxError?'请导入合法 JSON':err.message)}
+    }
+    if(/^(term|dir)\d$/.test(el.id)){
+        const draft=inquiry(),i=el.id.at(-1)
+        $('dir'+i).disabled=$('term'+i).value==='X'
+        if(draft.confirmed){delete draft.confirmed;document.querySelector('#reviewPlan .verdict')?.remove()}
+    }
+})
+document.addEventListener('click',e=>{
+    const a=e.target.closest('[data-act]')?.dataset.act
+    try{
+        if(a==='parse')planQuestion($('claim').value)
+        if(a==='sample'){
+            const example=db.examples.find(t=>t.request.scope===ref())
+            planQuestion(example.request.claim,example,'Qwen2.5-7B 离线样例')
+        }
+        if(a==='verify')verifyQuestion()
+        if(a==='request')requestFile()
+    }catch(err){notify(err.message)}
+})
+function caseReport(r){
+    if(!r.review)return ''
+    const {claim,items,verdict}=r.review
+    return `原句：${claim}\n合并判断：${verdict}\n`+items.map((v,i)=>`条件 ${i+1}：${v.title} · ${v.status}。${v.proof}（${v.origin}）[${r.key}/${v.key}]`).join('\n')
+}
+
+
+// Development examples only. These plans are tied to the exact comparison, not new questions.
+function historical(){
+    if(active()==='B'&&state.window==='weeks')return {
+        question:'名单命中率下降，全队列 AP 也下降。',
+        idea:'建议先检查模型性能变化的原因，对比新旧数据集的特征分布差异；查看两周内市场环境或用户行为是否有显著变化。还需补充新旧模型预测结果的具体指标对比（如AUC、准确率等），以及特征重要性分析。',
+        plan:[['precision','<'],['ap','<=']], diff:'AP 的「不升」允许持平，原句要求严格下降。外部环境和新旧模型对照未提供。'}
+    if(active()==='A'&&state.policy===1)return {
+        question:'结转减少了入选人次，同时命中流失事件数没有减少。',
+        plan:[['k','<='],['h','>=']],diff:'「入选人次不升」允许持平，原句要求严格减少。模型未指定覆盖损失上限。'}
+    return null
+}
+function suggest(){
+    const item=historical()
+    if(!item)return `<p class="caption">此范围没有匹配的模型记录。下面按数据条件提供可核验指标。</p>`
+    return `<details id="suggest"><summary>Qwen2.5-7B 历史建议 · 离线回放</summary>
+        ${item.idea?`<p class="section">开放问题：命中率下降是否必须重训？</p><blockquote>${item.idea}</blockquote>`:''}
+        <p class="section">拆句样例：${item.question}</p><p>模型条件：${item.plan.map(p=>check(...p).title).join(' 且 ')}</p>
+        <div class="note gray">人工复核：${item.diff}</div>
+        ${btn('保留模型条件并核验','model','text')}<br>${btn('按原句严格核验','strict','text')}</details>`
+}
+let contextOpen=false
+document.addEventListener('toggle',e=>{
+    if(e.target.id==='context'&&e.target.isConnected)contextOpen=e.target.open
+},true)
+function assistant(){
+    const options=Object.entries(registry()).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')
+    return `<aside class="stack"><section class="box">
+        <div class="spread"><h2>调查助手</h2><span class="tag">程序核验</span></div>
+        ${reviewBox()}
+        ${suggest()}
+        <details id="context" ${contextOpen?'open':''}><summary>独立背景检查 · ${checks().length} 项</summary>
+        <p class="caption">下方为独立的背景检查，不参与上面的合并判断。</p>
+        ${checks().map((t,i)=>`<div class="check"><div class="spread"><b>${t.title}</b>
+        <span class="state ${t.status==='反驳'?'bad':t.status==='支持'?'':'wait'}">${t.status}</span></div>
+        <small>${t.proof}</small><div class="spread"><small>${t.origin}</small>${btn('移除','drop:'+i,'text')}</div></div>`).join('')}
+        <div class="check"><h3>补充一个检查项</h3>
+        <div class="row section"><select aria-label="检查指标" id="metric">${options}</select>
+        <select aria-label="比较条件" id="op">${Object.entries(ops).map(([k,v])=>`<option value="${esc(k)}">${v}</option>`).join('')}</select>
+        ${btn('核验','add')}</div></div>
+        ${btn('恢复默认检查项','reset','text')}</details></section>
+        <section class="box"><h2>保存调查结论</h2>
+        <p class="caption">${esc(scope())}</p>
+        <label>分析师批注<textarea id="memo" placeholder="补充业务背景或后续验证计划…">${esc(notes.get(ref())||'')}</textarea></label>
+        <p class="small">批注单独保留，不参与统计判断。</p>
+        <div class="spread section">${btn('加入报告','save','primary')}${btn('查看报告 →','page3','text')}</div></section></aside>`
+}
+function showDialog(title,html){
+    $('panel').innerHTML=`<h2 id="dialogTitle">${title}</h2>${html}`
+    $('modal').showModal()
+}
+function help(){
+    showDialog('数据口径与分析方法',`<div class="note">${disclaimer}</div>
+    <h3 class="section">三个观察范围</h3>
+    <p>名单：每日固定前 10%，对比相邻两周。群体：某日全部到期事件与此前七日合并对比。策略：1 月 8 日至 2 月 28 日共 98,776 次到期，月初重置预算。</p>
+    <h3 class="section">模型选择 · 52 天合并 AP</h3>
+    ${table(['CatBoost 输入','AP','每日固定配额命中'],[['交易','0.5652','3,834'],['交易 + 听歌统计','0.6440','4,134'],['统计 + PCA','0.6487','4,179'],['统计 + MAE','0.6507¹','4,173 / 4,158 / 4,163']],1)}
+    <p class="caption">¹ 三种子均值。统计版用于本次回放。MAE 未在固定配额命中上超过 PCA。另一个 T−14 整月排序实验不参与本页计算。</p>
+    <h3 class="section">如何解读结果</h3>
+    <p>AP 衡量整个队列的排序表现。Lift 为名单命中率与总体流失率之比，不能代表挽回提升。贡献分解描述变化，不推定外因。</p>
+    <h3 class="section">助手能做什么</h3><p>输入判断后优先用规则拆句，未覆盖时可手选或离线导入模型候选。54 道自建合成题中，词典加程序与 7B 计划加程序均答对 34 题，14B 计划加程序答对 33 题。新一轮 30 个合成表述中，规则完整拆对 15 个、按需补充后 21 个。候选须经分析师复核；离线导入不验证模型身份，无在线推理。</p>`)
+}
+function notify(text){
+    $('toast').textContent=text
+    clearTimeout(notify.timer)
+    notify.timer=setTimeout(()=>$('toast').textContent='',3000)
+}
+function nav(){
+    return screens.map((t,i)=>btn(t+(i===3&&log.length?' · '+log.length:''),'page'+i,state.page===i?'on':'')).join('')
+}
+function render(top=false){
+    $('nav').innerHTML=nav()
+    $('main').innerHTML=[overview,diagnosis,strategy,reports][state.page]()
+    if(top)window.scrollTo(0,0)
+}
+function addPairs(pairs,origin='人工选择'){
+    contextOpen=true
+    const target=selections.get(ref())
+    for(const [key,op] of pairs){
+        check(key,op)
+        const old=target.findIndex(t=>t[0]===key)
+        if(old<0)target.push([key,op,origin]);else target[old]=[key,op,origin]
+    }
+    render()
+    notify('已按当前条件复算，保存的历史快照未更改')
+}
+function changeLimit(value){
+    state.limit=value
+}
+document.addEventListener('input',e=>{
+    if(e.target.id==='memo')notes.set(ref(),e.target.value)
+    if(e.target.id==='limit'){
+        changeLimit(e.target.value)
+        const p=policyResult()
+        $('constraint').innerHTML=`<b>当前目标：${p.verdict}</b><br>${p.delta}`
+        document.querySelector('aside').outerHTML=assistant()
+    }
+})
+document.addEventListener('change',e=>{
+    if(['pct','gap','date'].includes(e.target.id)){
+        state[e.target.id==='date'?'day':e.target.id]=Number(e.target.value)
+        render()
+    }
+})
+document.addEventListener('click',e=>{
+    const act=e.target.closest('[data-act]')?.dataset.act
+    if(!act)return
+    if(['parse','sample','verify','request'].includes(act))return
+    const i=Number(act.at(-1)), arg=act.split(':')[1]
+    if(act==='help')return help()
+    if(act.startsWith('page')){state.page=i;return render(true)}
+    if(['B','C','A','six'].includes(act)){
+        state.page=act==='A'?2:1
+        if(act==='A'){state.policy=1;state.goal=0;state.limit='0.10';state.pct=10;state.gap=0}
+        if(act==='C'){state.day=4;state.group=0;state.scene='C'}
+        else if(act!=='A'){state.scene='B';state.window=act==='six'?'matched':'weeks'}
+        return render(true)
+    }
+    if(act.startsWith('plot')){state.chart=i;$('chart').innerHTML=chart();return}
+    if(act.startsWith('scene'))state.scene=i?'C':'B'
+    if(act.startsWith('win'))state.window=i?'matched':'weeks'
+    if(act.startsWith('group'))state.group=i
+    if(act.startsWith('policy'))state.policy=i+1
+    if(act.startsWith('goal'))state.goal=i
+    if(act.startsWith('eps'))changeLimit(i?'0.10':'0.05')
+    if(act==='add')return addPairs([[$('metric').value,$('op').value]])
+    if(act.startsWith('probe:'))return addPairs([[arg,'>']])
+    if(act.startsWith('drop:'))selections.get(ref()).splice(Number(arg),1)
+    if(act==='reset')selections.delete(ref())
+    if(act==='model'||act==='strict'){
+        const p=historical().plan
+        return act==='strict'?addPairs(p.map(([k,o])=>[k,o==='<='?'<':o]),'人工复核原句'):
+            addPairs(p,'Qwen 历史建议 · 人工采用')
+    }
+    if(act==='save')return saveReport()
+    if(act.startsWith('remove:'))log.splice(Number(arg),1)
+    if(act==='export')return download('# 会员增长专题分析\n\n'+disclaimer+'\n\n'+log.map(markdown).join('\n\n---\n\n'),'review')
+    if(act==='daily')return showDialog('统计模板 · 日报预览',`<pre>${esc(dailyText())}</pre>${btn('导出日报','dayexport','primary')}`)
+    if(act==='dayexport')return download(dailyText(),'daily-'+db.cases[Number($('daily').value)].date)
+    render()
+})
+$('run').textContent=`${db.run}　·　标签截止 ${db.through}`
+render()
+</script></html>
